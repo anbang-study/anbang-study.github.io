@@ -8,21 +8,30 @@ import { cycles, kstDate, longDate, nextCycleStart, shortDate } from './logic.js
 const STATUS = { waiting: '신청함', approved: '승인됨', rejected: '막힘' };
 
 function applicants() {
-  const box = h('ul', { class: 'lines' }, h('li', { class: 'soft' }, '불러오는 중…'));
+  const list = () => h('ul', { class: 'lines' }, h('li', { class: 'soft' }, '불러오는 중…'));
+  const waiting = list();
+  const others = list();
   const set = async (p, status) => {
     if (status === 'rejected' && p.status === 'approved' && !(await ask(`${p.name}님의 승인을 취소할까요? 바로 못 보게 되고 올린 글은 남아요`, '승인 취소'))) return;
     await api.rpc('set_status', { target: p.id, new_status: status });
     toast(status === 'approved' ? `${p.name}님을 승인했어요` : '처리했어요');
     window.dispatchEvent(new Event('hashchange'));
   };
-  api.rpc('applicants').then((people) => box.replaceChildren(...people.map((p) => h('li', {},
+  const row = (p) => h('li', {},
     h('div', {}, h('strong', {}, p.name), h('span', { class: 'soft' }, ` ${p.email}, ${shortDate(kstDate(p.created_at))} 가입`)),
     h('span', { class: 'actions' }, p.is_owner ? h('span', { class: 'soft' }, '나') : [
       h('span', { class: 'soft' }, STATUS[p.status]),
       p.status !== 'approved' && btn('승인', () => set(p, 'approved'), 'small main'),
-      p.status !== 'rejected' && btn(p.status === 'approved' ? '승인 취소' : '거절', () => set(p, 'rejected'), 'small')])))),
-  (error) => box.replaceChildren(h('li', {}, error.message)));
-  return h('section', {}, h('h2', {}, '사람'), h('p', { class: 'soft' }, '이메일이 본인 것인지 자동으로 확인되지 않아요. 승인하기 전에 신청했는지 직접 물어보세요.'), box);
+      p.status !== 'rejected' && btn(p.status === 'approved' ? '승인 취소' : '거절', () => set(p, 'rejected'), 'small')]));
+  api.rpc('applicants').then((people) => {
+    const applied = people.filter((p) => p.status === 'waiting');
+    waiting.replaceChildren(...(applied.length ? applied.map(row) : [h('li', { class: 'soft' }, '지금은 기다리는 신청이 없어요')]));
+    others.replaceChildren(...people.filter((p) => p.status !== 'waiting').map(row));
+  }, (error) => [waiting, others].forEach((ul) => ul.replaceChildren(h('li', {}, error.message))));
+  return [
+    h('section', {}, h('h2', {}, '가입 신청'), h('p', { class: 'soft' }, '이메일이 본인 것인지 자동으로 확인되지 않아요. 승인하기 전에 신청했는지 직접 물어보세요.'), waiting),
+    h('section', {}, h('h2', {}, '멤버'), others),
+  ];
 }
 
 // 목록 고치기 -------------------------------------------------------------------------

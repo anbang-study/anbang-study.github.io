@@ -53,11 +53,15 @@ function page({ title, tagline, tabs, subject, tab }, body) {
     foot());
 }
 
+// 새 비밀번호는 가려져서 오타가 안 보이므로 두 번 받는다
+const checkAgain = ({ password, again }) => { if (password !== again) throw new Error('비밀번호 두 칸이 서로 달라요'); };
+
 function account() {
+  const field = { type: 'password', required: true, minlength: 6, autocomplete: 'new-password' };
   formDialog({
     title: '내 계정', submit: '비밀번호 바꾸기',
-    fields: [{ name: 'password', label: `${S.user.email}의 새 비밀번호`, type: 'password', required: true, minlength: 6, autocomplete: 'new-password' }],
-    onSubmit: async ({ password }) => { await api.auth.changePassword(password); toast('비밀번호를 바꿨어요'); },
+    fields: [{ ...field, name: 'password', label: `${S.user.email}의 새 비밀번호` }, { ...field, name: 'again', label: '새 비밀번호 확인' }],
+    onSubmit: async (values) => { checkAgain(values); await api.auth.changePassword(values.password); toast('비밀번호를 바꿨어요'); },
   });
   document.querySelector('dialog form .actions').prepend(btn('로그아웃', signOut));
 }
@@ -91,8 +95,10 @@ function gate() {
     send.disabled = true;
     message.textContent = '';
     try {
-      if (joining) await api.auth.signUp({ ...values, name: values.name.trim(), email: values.email.trim() });
-      else await api.auth.signIn({ ...values, email: values.email.trim() });
+      if (joining) {
+        checkAgain(values);
+        await api.auth.signUp({ ...values, name: values.name.trim(), email: values.email.trim() });
+      } else await api.auth.signIn({ ...values, email: values.email.trim() });
       joining = false;
       await goHome();
     } catch (error) {
@@ -103,6 +109,7 @@ function gate() {
     joining && field('name', '이름', { maxlength: 20, autocomplete: 'name' }),
     field('email', '이메일', { type: 'email', autocomplete: 'username' }),
     field('password', '비밀번호', { type: 'password', minlength: 6, autocomplete: joining ? 'new-password' : 'current-password' }),
+    joining && field('again', '비밀번호 확인', { type: 'password', minlength: 6, autocomplete: 'new-password' }),
     joining && h('small', { class: 'hint' }, '비밀번호는 6자 이상이에요. 확인 메일은 가지 않으니 주소를 한 번 더 봐 주세요. 올린 글은 로그인하지 않은 사람도 볼 수 있어요. 이름과 파일은 가려져요.'),
     message, h('div', { class: 'actions' }, send));
   const swap = (to, label) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(joining === to), onclick: () => { joining = to; render(); } }, label);
