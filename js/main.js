@@ -26,7 +26,7 @@ function screen() {
   if (name === 'admin' && S.me.is_owner) return page({ title: '관리' }, admin());
   if (name === 'qa') return page({ title: 'Q&A', tagline: '막히면 묻고, 아는 사람이 답해요' }, qa());
   if (name === 'inquiry' && canWrite()) return page({ title: '문의', tagline: '안방에서 고칠 점이 보이면 남겨 주세요' }, inquiry());
-  const subject = name === 's' && S.subjects.find((s) => s.id === id);
+  const subject = name === 's' && S.subjects.find((s) => s.id === id && KINDS[s.kind]);
   if (!subject) return [home(topbar()), foot()];
   const view = KINDS[subject.kind](subject, tab);
   return page({ title: subject.name, tagline: subject.tagline, tabs: view.tabs, subject, tab }, view.body);
