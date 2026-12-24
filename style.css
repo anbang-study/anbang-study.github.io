@@ -94,7 +94,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .calendar .now { background: var(--lit); color: var(--ink); }
 .now .day { font-weight: 700; }
 .event { display: block; margin-top: 0.25rem; color: #ffe08f; font-size: 0.875rem; line-height: 1.35; text-decoration: none; }
-.event:hover { text-decoration: underline; }
+button.day, button.event { background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; }
+button.day { min-width: 1.75rem; min-height: 1.75rem; }
+button.day:hover, .event:hover { text-decoration: underline; }
 .now .event { color: #7a2f14; }
 .agenda { display: none; }
 .asked li { display: grid; gap: 0.125rem; padding: 0.75rem 0; border-top: 1px solid var(--night-line); }
@@ -180,6 +182,21 @@ progress::-moz-progress-bar { background: #ffdc78; }
 .stars { letter-spacing: 0.15em; }
 .lines li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; padding: 0.5rem 1rem; }
 
+/* 하루 질문: 한 칸이 하루 */
+.question { font-size: clamp(1.375rem, 3vw, 1.75rem); }
+.line { display: flex; gap: 0.5rem; width: 100%; }
+.line input { flex: 1; min-width: 0; }
+.line .btn { flex: none; }
+.nights { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 5px; width: 100%; min-width: 0; max-width: 24rem; background: var(--wood); border-radius: 2px; }
+.nights span { display: grid; place-content: center; aspect-ratio: 1; background: var(--unlit); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.nights .later { background: #7a6452; color: #f3e6d0; }
+.nights .lit { background: var(--lit); box-shadow: 0 0 9px #ffd76e; }
+.nights .now { outline: 3px solid #e8731a; outline-offset: -3px; font-weight: 700; }
+.nights .now.lit { position: relative; animation: glow 1.4s ease-out; }
+@keyframes glow { from { background: var(--unlit); box-shadow: none; } 45% { box-shadow: 0 0 34px 16px #ffd76e; } }
+.month { display: grid; gap: 1rem; align-items: start; grid-template-columns: 16rem minmax(0, 1fr); }
+.page .todo a { text-decoration-color: currentColor; }
+
 /* 창과 글쓰기 */
 dialog { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.25rem; border: 0; border-top: 10px solid var(--wood); border-radius: 4px; background: var(--paper); color: var(--ink); }
 dialog::backdrop { background: rgb(20 24 44 / 0.7); }
@@ -229,11 +246,12 @@ textarea { resize: vertical; }
   .panels[data-count='4'] .panel:nth-child(even) { border-left-width: 6px; }
   .panels[data-count='4'] .panel:nth-child(n + 3) { border-top-width: 6px; padding-top: 1rem; }
   .panel .window { height: 7.5rem; gap: 3px; padding: 4px; }
+  .panels[data-count='7'] .panel:last-child .window { max-width: 7.5rem; }
   .words { font-size: 0.9375rem; }
   .yard { grid-template-columns: minmax(0, 1fr); padding-top: 2rem; }
   .calendar th { text-align: center; padding-inline: 0; }
   .calendar td { height: 3.25rem; padding: 0.25rem 0.125rem; text-align: center; }
-  .calendar .day { display: block; }
+  .calendar .day { display: block; width: 100%; }
   .calendar td .event { font-size: 0; width: 0.5625rem; height: 0.5625rem; border-radius: 50%; margin: 0.125rem; display: inline-block; pointer-events: none; background: #ffe08f; }
   .calendar .now .event { background: #a5301f; }
   .agenda { display: grid; gap: 0.75rem; }
@@ -242,6 +260,7 @@ textarea { resize: vertical; }
   .grid { font-size: 0.9375rem; }
   .grid th, .grid td { padding: 0.5rem 0.375rem; }
   .grid .badge { padding-inline: 0.375rem; font-size: 0.875rem; }
+  .month { grid-template-columns: minmax(0, 1fr); }
   .reads li { grid-template-columns: 1fr; padding: 0.75rem 0; }
   .seg button { padding-inline: 0.75rem; }
   .gate .window { display: none; }
@@ -258,4 +277,4 @@ textarea { resize: vertical; }
   .top .btn { padding-inline: 0.625rem; font-size: 0.9375rem; }
   .top nav { gap: 0.375rem; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

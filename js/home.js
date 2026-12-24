@@ -1,5 +1,6 @@
-import { S, canWrite } from './store.js';
-import { h, btn } from './ui.js';
+import * as api from './api.js';
+import { S, refresh, isMine, canDelete, canWrite, nameOf } from './store.js';
+import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
@@ -34,6 +35,11 @@ const SUMMARY = {
     const rows = S.logs.filter((l) => l.subject_id === subject.id);
     return { text: `기록 ${rows.length}개`, lit: daysOfMonth(rows.map((l) => l.made_on)), cols: 4, last: stamps(rows) };
   },
+  daily() {
+    const days = S.daily.map((d) => d.day);
+    const lit = daysOfMonth(days);
+    return { text: `이번 달 ${lit.filter(Boolean).length}일`, lit, cols: 4, last: days };
+  },
 };
 const summary = (subject) => SUMMARY[subject.kind](subject);
 
@@ -58,6 +64,8 @@ const find = (kind) => S.subjects.find((s) => s.kind === kind);
 function todos() {
   if (!canWrite()) return [];
   const out = [];
+  const day = find('daily');
+  if (day && !S.daily.some((d) => d.day === S.today)) out.push([`#s/${day.id}`, `${day.name}: 오늘 질문에 답하기`]);
   const now = cycles(S.cert_periods, S.today)[0];
   if (now) {
     const state = certState(S.certs.find((c) => c.author === S.me.id && c.cycle_start === now.start), now, S.me, S.today);
@@ -72,13 +80,15 @@ function todos() {
   return out;
 }
 
+export const todoItems = () => todos().map(([href, text]) => h('li', {}, h('a', { href }, text)));
+
 function todayBar() {
   const next = dday(S.exam_dates, S.today);
-  const list = todos();
+  const list = todoItems();
   const [title, empty] = canWrite() ? ['오늘 할 것', '다 했어요'] : ['구경 중이에요', '창을 누르면 함께 공부한 기록이 보여요'];
   return h('section', { class: 'today', 'aria-label': title },
     h('div', {}, h('h2', {}, title),
-      h('ul', { class: 'todo' }, list.length ? list.map(([href, text]) => h('li', {}, h('a', { href }, text))) : h('li', {}, empty))),
+      h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
     next && h('a', { class: 'dday', href: `#s/${find('exam').id}` }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
 }
 
@@ -93,21 +103,57 @@ function events(m) {
     ...S.materials.map((d) => ({ day: d.used_on, text: `스터디: ${d.title}`, to: `${find('exam').id}/files` })),
     ...S.talks.map((d) => ({ day: d.talk_on, text: `발표: ${d.title}`, to: `${find('paper').id}/files` })),
     ...cycles(S.cert_periods, until).map((c) => ({ day: c.end, text: `${find('cert').name} 인증 마감`, to: find('cert').id })),
+    ...S.plans.map((p) => ({ day: p.day, text: p.title, plan: p })),
   ].filter((e) => e.day.startsWith(m)).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+// 멤버가 직접 넣는 일정
+function writePlan(day, existing) {
+  formDialog({
+    title: existing ? '일정 고치기' : '일정 추가',
+    fields: [
+      { name: 'day', label: '날짜', type: 'date', required: true, value: day },
+      { name: 'title', label: '일정', required: true, maxlength: 60, value: existing?.title, hint: '세 사람에게 보이고, 로그인하지 않은 사람에게는 보이지 않아요' },
+    ],
+    onSubmit: async (row) => {
+      if (existing) await api.update('plans', { id: existing.id }, row); else await api.insert('plans', row);
+      month = row.day.slice(0, 7);
+      await refresh('plans');
+    },
+  });
+}
+function showPlan(plan) {
+  const erase = async () => {
+    dialog.close();
+    if (!(await ask('이 일정을 지울까요?', '지우기'))) return;
+    await api.remove('plans', { id: plan.id });
+    await refresh('plans');
+  };
+  const dialog = showDialog(plan.title, h('div', { class: 'detail' },
+    h('p', {}, `${longDate(plan.day)}, ${nameOf(plan.author)}`),
+    h('div', { class: 'actions' },
+      isMine(plan) && btn('고치기', () => { dialog.close(); writePlan(plan.day, plan); }, 'small'),
+      canDelete(plan) && btn('지우기', erase, 'small'))));
 }
 
 function calendar() {
   const m = month ?? S.today.slice(0, 7);
   const list = events(m);
-  const chip = (e) => h('a', { class: 'event', href: `#s/${e.to}`, title: e.text }, e.text);
+  const chip = (e) => (e.plan
+    ? h('button', { type: 'button', class: 'event', title: `${e.text}, ${nameOf(e.plan.author)}`, onclick: () => showPlan(e.plan) }, e.text)
+    : h('a', { class: 'event', href: `#s/${e.to}`, title: e.text }, e.text));
+  const number = (day) => (canWrite()
+    ? h('button', { type: 'button', class: 'day', 'aria-label': `${longDate(day)}에 일정 추가`, onclick: () => writePlan(day) }, Number(day.slice(8)))
+    : h('span', { class: 'day' }, Number(day.slice(8))));
   const move = (n, label) => btn(label, () => { month = n ? addMonths(m, n) : null; document.dispatchEvent(new Event('render')); }, 'small', { 'data-key': `cal${n}` });
   return h('section', { class: 'calendar', 'aria-label': '달력' },
     h('div', { class: 'row' }, h('h2', {}, `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`),
-      h('div', { class: 'actions' }, move(-1, '이전 달'), move(0, '이번 달'), move(1, '다음 달'))),
+      h('div', { class: 'actions' }, move(-1, '이전 달'), move(0, '이번 달'), move(1, '다음 달'),
+        canWrite() && btn('일정 추가', () => writePlan(S.today.startsWith(m) ? S.today : `${m}-01`), 'small'))),
     h('table', {},
       h('thead', {}, h('tr', {}, [...'월화수목금토일'].map((d) => h('th', { scope: 'col' }, d)))),
       h('tbody', {}, monthWeeks(m).map((week) => h('tr', {}, week.map((day) => day
-        ? h('td', { class: day === S.today ? 'now' : null }, h('span', { class: 'day' }, Number(day.slice(8))), list.filter((e) => e.day === day).map(chip))
+        ? h('td', { class: day === S.today ? 'now' : null }, number(day), list.filter((e) => e.day === day).map(chip))
         : h('td')))))),
     h('ul', { class: 'agenda' }, list.length
       ? list.map((e) => h('li', {}, h('span', {}, longDate(e.day)), chip(e)))

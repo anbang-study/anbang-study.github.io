@@ -69,6 +69,29 @@ export function addMonths(month, n) {
   return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
 }
 
+// 하루 질문 --------------------------------------------------------------------
+
+// 날짜마다 정해진 하나. 끝까지 돌면 처음으로 돌아온다
+const pick = (list, day) => list.at(diffDays('2026-12-25', day) % list.length);
+export const questionFor = (questions, day) => pick(questions, day);
+
+// 예전에 쓴 답 하나
+export function lookBack(entries, day) {
+  const past = entries.filter((e) => e.day < day);
+  if (!past.length) return null;
+  const marks = [
+    ['1년 전 오늘', `${Number(day.slice(0, 4)) - 1}${day.slice(4)}`],
+    ['한 달 전 오늘', `${addMonths(day.slice(0, 7), -1)}${day.slice(7)}`],
+    ['일주일 전 오늘', addDays(day, -7)],
+  ];
+  for (const [when, on] of marks) {
+    const entry = past.find((e) => e.day === on);
+    if (entry) return { when, entry };
+  }
+  const entry = pick(past, day);
+  return { when: longDate(entry.day), entry };
+}
+
 // 시사상식 묶어 보기 --------------------------------------------------------------
 
 export function groupNews(items, view, { people, categories }) {

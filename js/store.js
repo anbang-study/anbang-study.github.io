@@ -6,12 +6,12 @@ const TABLES = {
   subjects: ['id'], cert_periods: ['id'], certs: ['id'], papers: ['id'], paper_reads: ['paper_id', 'person'], talks: ['id'],
   news_categories: ['id'], news: ['id'], units: ['id'], unit_checks: ['unit_id', 'person'], exam_dates: ['id'],
   materials: ['id'], material_notes: ['id'], logs: ['id'], files: ['id'],
-  questions: ['id'], answers: ['id'], inquiries: ['id'],
+  questions: ['id'], answers: ['id'], inquiries: ['id'], plans: ['id'], daily: ['id'],
 };
 const SORT = {
   subjects: 'position', papers: 'position', units: 'position', news_categories: 'position',
   exam_dates: 'day', material_notes: 'created_at', files: 'created_at',
-  questions: 'created_at', answers: 'created_at', inquiries: 'created_at',
+  questions: 'created_at', answers: 'created_at', inquiries: 'created_at', plans: 'created_at', daily: 'day',
 };
 
 export const S = { user: null, me: null, today: today(), people: [], members: [] };

@@ -7,12 +7,14 @@ import { paper } from './paper.js';
 import { news } from './news.js';
 import { exam } from './exam.js';
 import { log } from './log.js';
+import { daily } from './daily.js';
 import { qa } from './qa.js';
 import { inquiry } from './inquiry.js';
 import { admin } from './admin.js';
+import { today } from './logic.js';
 
 const app = document.getElementById('app');
-const KINDS = { cert, paper, news, exam, log };
+const KINDS = { cert, paper, news, exam, log, daily };
 
 // 주소: 없음 = 첫 화면, #s/과목/files = 과목의 자료 페이지, #qa/질문, #inquiry = 문의, #admin = 관리, #login = 대문
 const route = () => location.hash.slice(1).split('/');
@@ -162,5 +164,9 @@ document.addEventListener('recheck', async () => {
     render();
   }
 });
+// 열어 둔 채 날이 바뀌었으면, 다시 볼 때 새 날로 연다
+const newDay = () => { if (S.me && S.today !== today()) open(); };
+window.addEventListener('focus', newDay);
+document.addEventListener('visibilitychange', newDay);
 api.auth.onSignedOut(() => { if (S.user) open(); });
 open();
