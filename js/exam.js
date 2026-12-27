@@ -6,6 +6,10 @@ import { dday, ddayText, diffDays, longDate } from './logic.js';
 const TABS = [['', '진도'], ['files', '스터디 자료']];
 const checked = (unit, person) => S.unit_checks.some((c) => c.unit_id === unit.id && c.person === person.id);
 
+// 안방에서도 쓴다
+export const comingDates = () => S.exam_dates.filter((d) => d.day >= S.today);
+export const dateList = (list) => h('ul', {}, list.map((d) => h('li', {}, h('span', {}, longDate(d.day)), h('span', {}, d.label), h('span', { class: 'soft' }, ddayText(diffDays(S.today, d.day))))));
+
 async function toggle(unit, event) {
   const box = event.target;
   box.disabled = true;
@@ -22,7 +26,7 @@ async function toggle(unit, event) {
 
 function progress() {
   const next = dday(S.exam_dates, S.today);
-  const coming = S.exam_dates.filter((d) => d.day >= S.today).slice(0, 4);
+  const coming = comingDates().slice(0, 4);
   const others = S.members.filter((p) => p.id !== S.me.id);
   const bars = h('section', {}, h('h2', {}, '함께 보는 진도'),
     h('ul', { class: 'bars' }, S.members.map((p) => {
@@ -31,7 +35,7 @@ function progress() {
     })));
   const dates = h('section', {}, h('h2', {}, '다가오는 일정'), next
     ? h('div', { class: 'dates' }, h('p', { class: 'count' }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)),
-      h('ul', {}, coming.map((d) => h('li', {}, h('span', {}, longDate(d.day)), h('span', {}, d.label), h('span', { class: 'soft' }, ddayText(diffDays(S.today, d.day)))))))
+      dateList(coming))
     : h('p', { class: 'empty' }, '남은 일정이 없어요'));
   const stages = [1, 2].map((stage) => {
     const units = S.units.filter((u) => u.stage === stage);

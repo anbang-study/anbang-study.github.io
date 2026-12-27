@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf } from './store.js';
+import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf, at } from './store.js';
 import { h, btn, ask, fileList, formDialog, toast } from './ui.js';
 import { kstDate, longDate } from './logic.js';
 
@@ -79,14 +79,14 @@ export function qa() {
   ];
 }
 
-// 첫 화면에 보여 줄 안 풀린 질문
+// 건넌방과 사랑방에 보여 줄 안 풀린 질문
 export function asked() {
   const list = newest(false).slice(0, 4);
-  return h('section', { 'aria-label': 'Q&A' }, h('h2', {}, h('a', { href: '#qa' }, 'Q&A')),
+  return h('section', { 'aria-label': 'Q&A' }, h('h2', {}, h('a', { href: at('qa') }, 'Q&A')),
     list.length
       ? h('ul', { class: 'asked' }, list.map((q) => {
         const n = answersOf(q).length;
-        return h('li', {}, h('a', { href: `#qa/${q.id}` }, q.title),
+        return h('li', {}, h('a', { href: at(`qa/${q.id}`) }, q.title),
           h('small', {}, [subjectOf(q), n ? `답변 ${n}개` : '답변 기다리는 중'].filter(Boolean).join(', ')));
       }))
       : h('p', { class: 'empty' }, '기다리는 질문이 없어요'),

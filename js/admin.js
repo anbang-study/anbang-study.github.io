@@ -7,7 +7,7 @@ import { cycles, kstDate, longDate, nextCycleStart, shortDate } from './logic.js
 
 const STATUS = { waiting: '신청함', approved: '승인됨', rejected: '막힘' };
 
-function applicants() {
+export function applicants() {
   const list = () => h('ul', { class: 'lines' }, h('li', { class: 'soft' }, '불러오는 중…'));
   const waiting = list();
   const others = list();
@@ -87,7 +87,6 @@ async function download() {
 }
 
 export const admin = () => [
-  applicants(),
   editable({
     title: '논문', table: 'papers', warn: '이 논문을 지울까요? 회독 기록도 함께 지워져요. 발표 자료가 있으면 지울 수 없어요',
     fields: () => [{ name: 'title', label: '제목', required: true }, { name: 'link', label: '링크', placeholder: 'https://' }, position],

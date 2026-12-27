@@ -69,6 +69,13 @@ async function openFile(file) {
   }
 }
 
+// 사진 미리 보기. 브라우저가 못 여는 형식이면 사라지고 이름만 남는다
+function preview(address) {
+  const img = h('img', { alt: '', loading: 'lazy', onerror: () => img.remove() });
+  Promise.resolve(address).then((url) => (img.src = url), () => img.remove());
+  return img;
+}
+
 export function fileList(files) {
   if (!files.length) return null;
   if (!files[0].path) return h('p', { class: 'soft' }, `파일 ${files.length}개, 로그인하면 열 수 있어요`);
@@ -76,9 +83,7 @@ export function fileList(files) {
     const open = btn([h('span', { class: 'fname' }, file.name), h('span', { class: 'fsize' }, sizeText(file.size))],
       () => openFile(file), 'file', { title: opensInBrowser(file.mime) ? '새 탭에서 열기' : '내려받기' });
     if (isImage(file.mime)) {
-      const img = h('img', { alt: '', onerror: () => img.remove() });
-      thumbUrl(file.path).then((url) => (img.src = url), () => img.remove());
-      open.prepend(img);
+      open.prepend(preview(thumbUrl(file.path)));
       open.classList.add('photo');
     }
     return h('li', {}, open);
@@ -120,13 +125,14 @@ const plainInput = (f) => h('input', {
 });
 
 // 파일 고르기: 고르기, 끌어다 놓기, 캡처 붙여넣기
-function filePicker(field, dialogBody) {
+export function filePicker(field, dialogBody) {
+  const photos = field.accept === 'image/*';
   const state = { add: [], remove: [], kept: [...(field.value ?? [])] };
   const listEl = h('ul', { class: 'picked' });
   const draw = () => listEl.replaceChildren(
-    ...state.kept.map((f) => row(f.name, () => { state.kept.splice(state.kept.indexOf(f), 1); state.remove.push(f); })),
-    ...state.add.map((f) => row(`${f.name} (${sizeText(f.size)})`, () => state.add.splice(state.add.indexOf(f), 1))));
-  const row = (label, drop) => h('li', {}, h('span', {}, label),
+    ...state.kept.map((f) => row(f.name, photos && thumbUrl(f.path), () => { state.kept.splice(state.kept.indexOf(f), 1); state.remove.push(f); })),
+    ...state.add.map((f) => row(`${f.name} (${sizeText(f.size)})`, photos && URL.createObjectURL(f), () => state.add.splice(state.add.indexOf(f), 1))));
+  const row = (label, photo, drop) => h('li', {}, photo && preview(photo), h('span', {}, label),
     h('button', { type: 'button', class: 'btn small', 'aria-label': `${label} 빼기`, onclick: () => { drop(); draw(); } }, '빼기'));
   const take = (files) => {
     for (const file of files) {
@@ -136,7 +142,7 @@ function filePicker(field, dialogBody) {
     draw();
   };
   const input = h('input', { type: 'file', id: field.name, multiple: true, accept: field.accept, onchange: () => { take(input.files); input.value = ''; } });
-  const zone = h('label', { class: 'drop', for: field.name }, input, h('span', {}, '파일 고르기'), h('small', {}, '끌어다 놓거나 캡처를 붙여넣어도 돼요. 하나에 50MB까지'));
+  const zone = h('label', { class: 'drop', for: field.name }, input, h('span', {}, photos ? '사진 고르기' : '파일 고르기'), h('small', {}, '끌어다 놓거나 캡처를 붙여넣어도 돼요. 하나에 50MB까지'));
   dialogBody.addEventListener('dragover', (e) => e.preventDefault());
   dialogBody.addEventListener('drop', (e) => { e.preventDefault(); take(e.dataTransfer.files); });
   dialogBody.addEventListener('paste', (e) => { if (e.clipboardData.files.length) { e.preventDefault(); take(e.clipboardData.files); } });

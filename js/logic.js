@@ -7,6 +7,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const kst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' });
 export const kstDate = (at) => kst.format(new Date(at));
 export const today = () => kstDate(Date.now());
+export const isEvening = (at = Date.now()) => (new Date(at).getUTCHours() + 9) % 24 >= 17;
 export const addDays = (ymd, n) => new Date(ms(ymd) + n * DAY).toISOString().slice(0, 10);
 export const diffDays = (from, to) => Math.round((ms(to) - ms(from)) / DAY);
 
