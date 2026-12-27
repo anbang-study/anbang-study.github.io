@@ -209,7 +209,7 @@ function door(name, path, inside, days, whose = '') {
 }
 function doors() {
   const [member, owner] = [canWrite(), S.me.is_owner];
-  const names = (secret) => subjectsIn(secret).map((s) => s.name);
+  const names = (secret) => subjectsIn(secret).map((s) => s.name.replaceAll(' ', '\u00a0')); // 이름 중간에서 줄이 바뀌지 않게
   return [
     member ? door('건넌방', 'geonneon', [...names(false), 'Q&A'].join(', '), studyDays(S.me.id), '내 ') : door('건넌방', 'geonneon', '멤버만 들어와요'),
     door('사랑방', 'sarang', member ? '손님에게 보이는 모습' : '공부 글과 진도 구경', studyDays()),

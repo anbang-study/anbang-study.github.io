@@ -12,8 +12,9 @@ export const addDays = (ymd, n) => new Date(ms(ymd) + n * DAY).toISOString().sli
 export const diffDays = (from, to) => Math.round((ms(to) - ms(from)) / DAY);
 
 export const shortDate = (ymd) => ymd.slice(5).replace('-', '.');
+// 월과 일 사이에서는 줄이 바뀌지 않는다
 export const longDate = (ymd) =>
-  `${Number(ymd.slice(5, 7))}월 ${Number(ymd.slice(8))}일 ${WEEKDAYS[new Date(ms(ymd)).getUTCDay()]}요일`;
+  `${Number(ymd.slice(5, 7))}월\u00a0${Number(ymd.slice(8))}일 ${WEEKDAYS[new Date(ms(ymd)).getUTCDay()]}요일`;
 
 // 인증 회차 -------------------------------------------------------------------
 

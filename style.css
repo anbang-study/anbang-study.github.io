@@ -10,7 +10,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-body { background: var(--night); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); word-break: keep-all; overflow-wrap: anywhere; }
+body { background: var(--night); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); word-break: keep-all; overflow-wrap: anywhere; text-wrap: pretty; }
 h1, h2, h3, strong, th { font-family: var(--display); font-weight: 700; line-height: 1.35; }
 h1, h2, h3 { text-wrap: balance; }
 h2 { font-size: 1.375rem; }
@@ -70,7 +70,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 h1.brand { font-size: clamp(2.25rem, 4vw, 2.875rem); padding: 0; }
 .welcome { font-size: 0.75rem; line-height: 1.4; opacity: 0.6; }
 
-.today { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; padding: 0.75rem max(4vw, 1rem) 0; min-height: 9.5rem; }
+.today { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; padding: 0.75rem max(4vw, 1rem) 1.25rem; min-height: 9.5rem; }
 .sign { padding: 0.5rem max(4vw, 1rem) 1.25rem; }
 .sign h1 { font-size: clamp(1.875rem, 4vw, 2.5rem); }
 .today h2 { font-size: 1.0625rem; margin-bottom: 0.375rem; }
@@ -125,6 +125,7 @@ footer a { color: #fff; text-underline-offset: 0.25em; display: inline-block; pa
 .page footer { border-top: 22px solid var(--plank); }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 2.75rem; }
 .head p { margin-top: 0.875rem; }
+.head p, .status { text-wrap: balance; }
 .board { position: relative; display: inline-block; padding: 0.625rem 1.5rem 0.75rem; background: #2a1c17; color: var(--lit); border: 5px solid #7d4c31; border-radius: 3px; font-size: clamp(1.625rem, 4vw, 2.5rem); line-height: 1.2; box-shadow: 0 6px 14px rgb(50 25 10 / 0.35); }
 .board::before { content: ''; position: absolute; left: 1.5rem; right: 1.5rem; bottom: calc(100% + 5px); height: 2.5rem; border: solid #3a251a; border-width: 0 3px; }
 .head .window { flex: none; width: 8.5rem; height: 8.5rem; }
@@ -185,7 +186,9 @@ progress::-webkit-progress-value { background: #ffdc78; }
 progress::-moz-progress-bar { background: #ffdc78; }
 .sub { margin-top: 0.5rem; }
 .units, .lines { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
-.units li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 1rem; padding: 0.125rem 1rem; }
+.units li { display: flex; justify-content: space-between; align-items: center; gap: 0 1rem; padding: 0.125rem 1rem; }
+.units .check { min-width: 0; }
+.units .soft { max-width: 45%; text-align: right; }
 .units li + li, .lines li + li { border-top: 1px solid var(--line); }
 .notes li { display: grid; gap: 0.25rem; justify-items: start; padding: 0.75rem 0; border-top: 1px solid var(--line); }
 .notes:empty, .lines:empty { display: none; }
@@ -234,7 +237,7 @@ dialog header { display: flex; justify-content: space-between; align-items: star
 .field { display: grid; gap: 0.375rem; border: 0; padding: 0; min-width: 0; }
 .field > label, legend { font-family: var(--display); font-weight: 700; }
 input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #947a5b; border-radius: 4px; background: #fff; }
-textarea { resize: vertical; }
+textarea { resize: vertical; text-wrap: wrap; }
 .form .actions { justify-content: flex-end; }
 .problem { color: var(--bad); }
 .problem:empty { display: none; }
@@ -296,14 +299,33 @@ textarea { resize: vertical; }
   .gate .wall { padding: 1.5rem 0.5rem 0; }
 }
 @media (max-width: 560px) {
-  .dday { width: 7rem; height: 7rem; box-shadow: 0 0 0 10px rgb(255 240 196 / 0.22), 0 0 0 22px rgb(255 240 196 / 0.12); }
-  .dday b { font-size: 1.625rem; }
+  /* 달은 제목 옆에 작게 두고, 할 것은 화면 폭을 다 쓴다 */
+  .today { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem; min-height: 0; padding-bottom: 1.5rem; }
+  .today > div { display: contents; }
+  .today h2 { margin: 0; }
+  .today .todo { grid-row: 2; grid-column: 1 / -1; gap: 0; justify-items: stretch; font-size: 0.9375rem; }
+  .today .todo li + li { border-top: 1px solid rgb(255 255 255 / 0.2); }
+  .today .todo a { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; text-decoration: none; }
+  .today .todo a::after { content: '›'; opacity: 0.7; }
+  .dday { justify-self: end; display: flex; flex-direction: row-reverse; align-items: center; gap: 1rem; width: auto; height: auto; background: none; box-shadow: none; color: #fff; text-align: right; }
+  .dday b { flex: none; display: grid; place-content: center; width: 3.5rem; height: 3.5rem; margin: 0.5rem 0.5rem 0.5rem 0; border-radius: 50%; background: #fff0c4; color: #6b2f1c; font-size: 1.0625rem; box-shadow: 0 0 0 5px rgb(255 240 196 / 0.22), 0 0 0 11px rgb(255 240 196 / 0.12); }
+  .dday span { max-width: 8rem; }
+  .dates li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0.5rem 0; }
+  .dates li :first-child { font-size: 0.875rem; opacity: 0.8; }
+  .dates li :last-child { grid-row: 1 / span 2; grid-column: 2; }
+  .status { font-size: 0.875rem; }
+  .head { gap: 1rem; }
+  .board { padding: 0.5rem 1rem 0.625rem; font-size: 1.5rem; }
   .head .window { width: 5.5rem; height: 5.5rem; gap: 2px; padding: 3px; }
   .last { display: none; }
   .panel .window { max-width: calc(100% - 0.75rem); }
   .words strong { font-size: 0.9375rem; }
   .panels[data-count='4'] .words strong { font-size: 1.0625rem; }
-  .top .btn { padding-inline: 0.625rem; font-size: 0.9375rem; }
-  .top nav { gap: 0.375rem; }
+  .top .btn { padding-inline: 0.625rem; font-size: 0.9375rem; white-space: nowrap; }
+  .top { align-items: flex-start; }
+  .top > div { min-width: 0; }
+  .top nav { flex: none; flex-wrap: nowrap; gap: 0.375rem; }
+  .welcome { white-space: nowrap; }
 }
+@media (max-width: 374px) { .status { font-size: 0.8125rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
