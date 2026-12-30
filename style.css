@@ -58,8 +58,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* 하늘과 집 */
 .sky { background: url(hills.svg) center bottom -1px / 100% 58% no-repeat, linear-gradient(#34507f, #7c80ad 56%, #f3b79b 88%); color: #fff; overflow: hidden; }
 .house { width: min(1180px, 96vw); margin-inline: auto; }
-.roof { position: relative; z-index: 1; aspect-ratio: 1200 / 172; margin-bottom: -14px; background: url(roof.svg) center / 100% 100% no-repeat; }
-.wall { width: 90%; margin-inline: auto; display: flex; background: #d8c6a6; border: solid var(--wood); border-width: 0 12px; box-shadow: inset 0 34px 22px -14px rgb(40 24 30 / 0.55); color: var(--ink); }
+/* 지붕은 폭에 따라 커지므로 벽과 겹치는 길이도 폭의 비율로 둔다 */
+.roof { position: relative; z-index: 1; aspect-ratio: 1208 / 172; margin-bottom: -4.25%; background: url(roof.svg) center / 100% 100% no-repeat; }
+.wall { width: 90%; margin-inline: auto; display: flex; background: #d8c6a6; border: solid var(--wood); border-width: 0 12px; box-shadow: inset 0 calc(20px + min(50px, 4vw)) 22px -14px rgb(40 24 30 / 0.55); color: var(--ink); }
 .porch { height: 26px; background: linear-gradient(var(--plank), #835637); border-radius: 3px 3px 0 0; }
 
 .top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.875rem max(4vw, 1rem); }
@@ -80,7 +81,7 @@ h1.brand { font-size: clamp(2.25rem, 4vw, 2.875rem); padding: 0; }
 .dday b { font: 700 2rem/1.15 var(--display); }
 .dday span { max-width: 6.5rem; }
 
-.panel { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 2.75rem 0.75rem 1rem; border-left: 10px solid var(--wood); color: inherit; text-align: center; text-decoration: none; }
+.panel { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: calc(1.875rem + 4.7%) 0.75rem 1rem; border-left: 10px solid var(--wood); color: inherit; text-align: center; text-decoration: none; }
 .panel:first-child { border-left: 0; }
 .panel:hover .window, .panel:focus-visible .window { box-shadow: 0 0 26px 6px rgb(255 226 140 / 0.8); }
 .panel:focus-visible { outline-offset: -5px; }
@@ -120,7 +121,7 @@ footer a { color: #fff; text-underline-offset: 0.25em; display: inline-block; pa
 /* 방 안: 과목, Q&A, 문의, 관리 */
 .page { min-height: 100svh; display: flex; flex-direction: column; }
 .band { background: linear-gradient(#34507f, #7c80ad); color: #fff; }
-.eave { height: 56px; position: relative; z-index: 1; margin-bottom: -10px; background: url(eave.svg) center top repeat-x; }
+.eave { height: 56px; position: relative; z-index: 1; margin-bottom: -10px; background: url(eave.svg) center -1px repeat-x; }
 .room { flex: 1; background: var(--wall); border: solid var(--wood); border-width: 0 clamp(6px, 1.4vw, 18px); box-shadow: inset 0 44px 26px -18px rgb(40 24 30 / 0.5); }
 .page footer { border-top: 22px solid var(--plank); }
 .head { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-top: 2.75rem; }
@@ -260,7 +261,7 @@ textarea { resize: vertical; text-wrap: wrap; }
 .gate { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; }
 .gate::after { content: ''; height: 10svh; background: var(--night); }
 .gate .house { width: min(60rem, 100vw); padding-top: 3rem; }
-.gate .wall { justify-content: center; gap: 1.5rem; padding: 2.25rem 1.5rem 0; }
+.gate .wall { justify-content: center; gap: 1.5rem; padding: calc(1.375rem + 4.25%) 1.5rem 0; }
 .gate .window { flex: 1; max-width: 13rem; height: 15rem; margin-top: 1.5rem; }
 .door { flex: 0 1 25rem; min-width: 0; min-height: 25rem; padding: 1.5rem; display: grid; gap: 0.875rem; align-content: start; justify-items: start; background: var(--paper); border: solid var(--wood); border-width: 10px 10px 0; }
 .door h1 { font-size: 3rem; line-height: 1.1; }
@@ -272,7 +273,7 @@ textarea { resize: vertical; text-wrap: wrap; }
 @media (max-width: 820px) {
   .wall { border-width: 0 8px; }
   .panels { flex-wrap: wrap; }
-  .panel { flex: 1 0 33.33%; padding: 1.75rem 0.25rem 0.75rem; border-left-width: 6px; }
+  .panel { flex: 1 0 33.33%; padding: calc(0.875rem + 4.7%) 0.25rem 0.75rem; border-left-width: 6px; }
   .panel:nth-child(3n + 1) { border-left: 0; }
   .panel:nth-child(n + 4) { border-top: 6px solid var(--wood); padding-top: 1rem; }
   .panels[data-count='4'] .panel { flex-basis: 50%; border: 0 solid var(--wood); }
@@ -296,7 +297,7 @@ textarea { resize: vertical; text-wrap: wrap; }
   .reads li { grid-template-columns: 1fr; padding: 0.75rem 0; }
   .seg button { padding-inline: 0.75rem; }
   .gate .window { display: none; }
-  .gate .wall { padding: 1.5rem 0.5rem 0; }
+  .gate .wall { padding: calc(0.625rem + 4.25%) 0.5rem 0; }
 }
 @media (max-width: 560px) {
   /* 달은 제목 옆에 작게 두고, 할 것은 화면 폭을 다 쓴다 */
