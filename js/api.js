@@ -45,7 +45,7 @@ export const upsert = async (table, row, onConflict) => ok(await sb.from(table).
 export const remove = async (table, match) => some(ok(await sb.from(table).delete().match(match).select()));
 export const rpc = async (name, args) => ok(await sb.rpc(name, args));
 
-// 손님이 보는 것만 가져온다. 로그인한 사람도 손님 자격으로 물어서 똑같이 가려진 것을 받는다
+// 누구나 보는 것만 가져온다. 로그인한 사람도 손님 자격으로 물어서 똑같이 골라 준 것을 받는다
 export async function guestView() {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/guest_view`, {
     method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}',

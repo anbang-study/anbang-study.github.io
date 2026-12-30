@@ -78,9 +78,8 @@ function preview(address) {
 
 export function fileList(files) {
   if (!files.length) return null;
-  if (!files[0].path) return h('p', { class: 'soft' }, `파일 ${files.length}개, 로그인하면 열 수 있어요`);
   return h('ul', { class: 'files' }, files.map((file) => {
-    const open = btn([h('span', { class: 'fname' }, file.name), h('span', { class: 'fsize' }, sizeText(file.size))],
+    const open = btn([h('span', { class: 'fname' }, file.name), file.size && h('span', { class: 'fsize' }, sizeText(file.size))],
       () => openFile(file), 'file', { title: opensInBrowser(file.mime) ? '새 탭에서 열기' : '내려받기' });
     if (isImage(file.mime)) {
       open.prepend(preview(thumbUrl(file.path)));

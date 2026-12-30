@@ -1,13 +1,12 @@
 import * as api from './api.js';
-import { S, refresh, isMine, canDelete, canWrite, nameOf, at } from './store.js';
+import { S, refresh, isMine, canDelete, canWrite, nameOf } from './store.js';
 import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
 import { comingDates, dateList } from './exam.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
 const latest = (dates) => dates.filter(Boolean).sort().at(-1);
-// 손님은 자기 기록이 없으므로 모두의 기록을 본다
-const mine = (rows, key = 'author') => (canWrite() ? rows.filter((r) => r[key] === S.me.id) : rows);
+const mine = (rows, key = 'author') => rows.filter((r) => r[key] === S.me.id);
 const stamps = (rows, key = 'created_at') => rows.map((r) => kstDate(r[key]));
 const daysOfMonth = (dates) => monthWeeks(S.today.slice(0, 7)).flat().filter(Boolean).map((d) => dates.includes(d));
 
@@ -21,7 +20,7 @@ const SUMMARY = {
   paper() {
     const reads = mine(S.paper_reads, 'person');
     const lit = S.papers.flatMap((p) => ['r1', 'r2', 'r3'].map((round) => reads.some((r) => r.paper_id === p.id && r[round])));
-    return { text: `${canWrite() ? '내' : '읽은'} 회독 ${lit.filter(Boolean).length}/${lit.length}`, lit, cols: 3, last: [...stamps(reads, 'updated_at'), ...stamps(mine(S.talks))] };
+    return { text: `내 회독 ${lit.filter(Boolean).length}/${lit.length}`, lit, cols: 3, last: [...stamps(reads, 'updated_at'), ...stamps(mine(S.talks))] };
   },
   news() {
     const month = S.news.filter((n) => n.news_on.startsWith(S.today.slice(0, 7)));
@@ -30,11 +29,15 @@ const SUMMARY = {
   exam() {
     const checks = mine(S.unit_checks, 'person');
     const lit = S.units.map((u) => checks.some((c) => c.unit_id === u.id));
-    return { text: `${canWrite() ? '내 진도' : '채운 단원'} ${lit.filter(Boolean).length}/${lit.length}`, lit, cols: 4, last: [...stamps(checks, 'checked_at'), ...stamps(mine(S.materials))] };
+    return { text: `내 진도 ${lit.filter(Boolean).length}/${lit.length}`, lit, cols: 4, last: [...stamps(checks, 'checked_at'), ...stamps(mine(S.materials))] };
   },
   log(subject) {
     const rows = S.logs.filter((l) => l.subject_id === subject.id);
     return { text: `기록 ${rows.length}개`, lit: daysOfMonth(rows.map((l) => l.made_on)), cols: 4, last: stamps(rows) };
+  },
+  // 다른 사람에게 보이는 골방의 칸. 데이터베이스가 공개한 기록만 골라 준다
+  shelf({ items }) {
+    return { text: items.length ? `${items.length}개 걸려 있어요` : '아직 비어 있어요', lit: daysOfMonth(items.map((i) => i.made_on)), cols: 4, last: stamps(items) };
   },
   daily() {
     const [opened, lit] = [S.tasks, S.daily].map((rows) => daysOfMonth(rows.map((r) => r.day)));
@@ -51,16 +54,21 @@ export function lattice({ lit, cols }) {
   return h('span', { class: 'window', 'data-cols': cols, 'aria-hidden': 'true' },
     lit.map((on, n) => h('i', { class: on === true ? 'lit' : on || null, 'data-span': rest && n === lit.length - 1 ? cols - rest + 1 : null })));
 }
+const shut = () => h('span', { class: 'window shut', 'aria-hidden': 'true' });
 export const subjectWindow = (subject) => lattice(summary(subject));
 
 function panel(subject) {
   const { text, lit, cols, last } = summary(subject);
   const date = latest(last);
-  return h('a', { class: 'panel', href: at(`s/${subject.id}`) }, lattice({ lit, cols }),
+  return h('a', { class: 'panel', href: `#s/${subject.id}` }, lattice({ lit, cols }),
     h('span', { class: 'words' },
       h('strong', {}, subject.name), h('span', { class: 'status' }, text),
       h('span', { class: 'last' }, date ? `마지막 기록 ${shortDate(date)}` : '아직 기록 없음')));
 }
+
+// 손님에게는 어떤 스터디가 있는지만 보여 준다. 눌러도 들어가지 않는다
+const closed = (subject) => h('div', { class: 'panel' }, shut(),
+  h('span', { class: 'words' }, h('strong', {}, subject.name), h('span', { class: 'status' }, subject.tagline)));
 
 const find = (kind) => S.subjects.find((s) => s.kind === kind);
 
@@ -100,11 +108,12 @@ export const todoItems = () => links(todos());
 function todayBar() {
   const next = dday(S.exam_dates, S.today);
   const list = links([...dayTodos(), ...todos()]);
-  const [title, empty] = canWrite() ? ['오늘 할 것', '다 했어요'] : ['구경 중이에요', '사랑방에 들어가면 함께 공부한 기록이 보여요'];
+  const title = canWrite() ? '오늘 할 것' : '구경 중이에요';
+  const empty = canWrite() ? '다 했어요' : h('a', { href: '#gol' }, '골방에 걸어 둔 것 보러 가기');
   return h('section', { class: 'today', 'aria-label': title },
     h('div', {}, h('h2', {}, title),
       h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
-    next && h('a', { class: 'dday', href: at(`s/${find('exam').id}`) }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
+    next && h(canWrite() ? 'a' : 'div', { class: 'dday', href: canWrite() && `#s/${find('exam').id}` }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
 }
 
 // 달력 ------------------------------------------------------------------------------
@@ -168,15 +177,13 @@ function calendar() {
   const agenda = list.filter((e) => !e.tasks || e.day === S.today); // 지난 계획까지 늘어놓으면 일정이 묻힌다
   const chip = (e) => (e.plan
     ? h('button', { type: 'button', class: 'event', title: `${e.text}, ${nameOf(e.plan.author)}`, onclick: () => showPlan(e.plan) }, e.text)
-    : h('a', { class: 'event', href: at(`s/${e.to}`), title: e.text }, e.text));
-  const number = (day) => (canWrite()
-    ? h('button', { type: 'button', class: 'day', 'aria-label': `${longDate(day)}에 일정 추가`, onclick: () => writePlan(day) }, Number(day.slice(8)))
-    : h('span', { class: 'day' }, Number(day.slice(8))));
+    : h('a', { class: 'event', href: `#s/${e.to}`, title: e.text }, e.text));
+  const number = (day) => h('button', { type: 'button', class: 'day', 'aria-label': `${longDate(day)}에 일정 추가`, onclick: () => writePlan(day) }, Number(day.slice(8)));
   const move = (n, label) => btn(label, () => { month = n ? addMonths(m, n) : null; document.dispatchEvent(new Event('render')); }, 'small', { 'data-key': `cal${n}` });
   return h('section', { class: 'calendar', 'aria-label': '달력' },
     h('div', { class: 'row' }, h('h2', {}, `${m.slice(0, 4)}년 ${Number(m.slice(5))}월`),
       h('div', { class: 'actions' }, move(-1, '이전 달'), move(0, '이번 달'), move(1, '다음 달'),
-        canWrite() && btn('일정 추가', () => writePlan(S.today.startsWith(m) ? S.today : `${m}-01`), 'small'))),
+        btn('일정 추가', () => writePlan(S.today.startsWith(m) ? S.today : `${m}-01`), 'small'))),
     h('table', {},
       h('thead', {}, h('tr', {}, [...'월화수목금토일'].map((d) => h('th', { scope: 'col' }, d)))),
       h('tbody', {}, monthWeeks(m).map((week) => h('tr', {}, week.map((day) => day
@@ -193,29 +200,28 @@ const house = (label, panels) => h('div', { class: 'house' }, h('div', { class: 
   h('nav', { class: 'wall panels', 'aria-label': label, 'data-count': panels.length }, panels),
   h('div', { class: 'porch' }));
 
-// 공부를 기록한 날. person이 없으면 모두의 기록
-const studyDays = (person) => [
+// 내가 공부를 기록한 날
+const studyDays = () => [
   [S.certs, 'author', 'updated_at'], [S.paper_reads, 'person', 'updated_at'], [S.talks, 'author', 'created_at'],
   [S.news, 'author', 'created_at'], [S.unit_checks, 'person', 'checked_at'], [S.materials, 'author', 'created_at'],
-].flatMap(([rows, who, when]) => stamps(person ? rows.filter((r) => r[who] === person) : rows, when));
+].flatMap(([rows, who, when]) => stamps(mine(rows, who), when));
 
-// days가 있으면 그 달력대로 창에 불이 켜지고, 없으면 잠긴 문이다
-function door(name, path, inside, days, whose = '') {
-  const lit = days && daysOfMonth(days);
-  return h('a', { class: 'panel', href: `#${path}` },
-    lit ? lattice({ lit, cols: 4 }) : h('span', { class: 'window shut', 'aria-hidden': 'true' }),
-    h('span', { class: 'words' }, h('strong', {}, name), h('span', { class: 'status' }, inside),
-      lit && h('span', { class: 'last' }, `이번 달 ${whose}기록 ${lit.filter(Boolean).length}일`)));
+const door = (name, path, look, inside, note) => h('a', { class: 'panel', href: `#${path}` }, look,
+  h('span', { class: 'words' }, h('strong', {}, name), h('span', { class: 'status' }, inside), note && h('span', { class: 'last' }, note)));
+// 이번 달에 기록한 날마다 창에 불이 켜진 문
+function litDoor(name, path, inside, days, whose = '') {
+  const lit = daysOfMonth(days);
+  return door(name, path, lattice({ lit, cols: 4 }), inside, `이번 달 ${whose}기록 ${lit.filter(Boolean).length}일`);
 }
 function doors() {
   const [member, owner] = [canWrite(), S.me.is_owner];
   const names = (secret) => subjectsIn(secret).map((s) => s.name.replaceAll(' ', '\u00a0')); // 이름 중간에서 줄이 바뀌지 않게
+  const own = names(true);
   return [
-    member ? door('건넌방', 'geonneon', [...names(false), 'Q&A'].join(', '), studyDays(S.me.id), '내 ') : door('건넌방', 'geonneon', '멤버만 들어와요'),
-    door('사랑방', 'sarang', member ? '손님에게 보이는 모습' : '공부 글과 진도 구경', studyDays()),
-    owner ? door('골방', 'gol', names(true).join(', '), subjectsIn(true).flatMap((s) => summary(s).last)) : door('골방', 'gol', '잠겨 있어요'),
-    h('a', { class: 'panel', href: '#haengrang' }, lattice({ lit: Array(24).fill(true), cols: 4 }), // 손님을 맞는 방이라 늘 불을 켜 둔다
-      h('span', { class: 'words' }, h('strong', {}, '행랑방'), h('span', { class: 'status' }, owner ? '문의, 가입 신청, 관리' : member ? '문의' : '로그인, 가입 신청'))),
+    member ? litDoor('건넌방', 'geonneon', [...names(false), 'Q&A'].join(', '), studyDays(), '내 ') : door('건넌방', 'geonneon', shut(), '스터디 방, 멤버만 들어가요'),
+    door('사랑방', 'sarang', lattice({ lit: Array(24).fill(false), cols: 4 }), '누구나 쓰는 방', '지금 채우고 있어요'),
+    own.length ? litDoor('골방', 'gol', own.join(', '), subjectsIn(true).flatMap((s) => summary(s).last)) : door('골방', 'gol', shut(), '잠겨 있어요'),
+    door('행랑방', 'haengrang', lattice({ lit: Array(24).fill(true), cols: 4 }), owner ? '문의, 가입 신청, 관리' : member ? '문의' : '로그인, 가입 신청'), // 손님을 맞는 방이라 늘 불을 켜 둔다
   ];
 }
 function exams() {
@@ -227,10 +233,10 @@ export const home = (top) => h('main', { class: 'home' },
   h('div', { class: 'sky' }, top, todayBar(), house('방', doors())),
   h('div', { class: 'yard' }, canWrite() ? calendar() : exams()));
 
-// 과목이 창으로 늘어선 방. 골방에는 나만 보는 과목이, 건넌방과 사랑방에는 함께 하는 과목이 있다
+// 과목이 창으로 늘어선 방. 골방에는 내 과목이, 건넌방에는 함께 하는 과목이 있다
 export function room(top, name, tagline) {
   const secret = name === '골방';
   return h('main', { class: 'home' },
-    h('div', { class: 'sky' }, top, h('div', { class: 'sign' }, h('h1', {}, name), h('p', {}, tagline)), house(name, subjectsIn(secret).map(panel))),
-    !secret && h('div', { class: 'yard' }, name === '사랑방' && calendar(), asked()));
+    h('div', { class: 'sky' }, top, h('div', { class: 'sign' }, h('h1', {}, name), h('p', {}, tagline)), house(name, subjectsIn(secret).map(secret || canWrite() ? panel : closed))),
+    !secret && canWrite() && h('div', { class: 'yard' }, asked()));
 }

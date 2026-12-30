@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf } from './store.js';
+import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, nameOf } from './store.js';
 import { h, btn, ask, failed, fileList, formDialog, toast } from './ui.js';
 import { dday, ddayText, diffDays, longDate } from './logic.js';
 
@@ -43,7 +43,7 @@ function progress() {
     return units.length > 0 && h('section', {}, h('h2', {}, `${stage}차`), sections.map((name) => [
       name && h('h3', { class: 'sub' }, name),
       h('ul', { class: 'units' }, units.filter((u) => u.section === name).map((u) => h('li', {},
-        !canWrite() ? h('span', { class: 'check still' }, u.title) : h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: checked(u, S.me), 'data-key': `unit-${u.id}`, onchange: (e) => toggle(u, e) }), h('span', {}, u.title)),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: checked(u, S.me), 'data-key': `unit-${u.id}`, onchange: (e) => toggle(u, e) }), h('span', {}, u.title)),
         h('span', { class: 'soft' }, others.filter((p) => checked(u, p)).map((p) => p.name).join(', ')))))]));
   });
   return [h('div', { class: 'duo' }, dates, bars), stages];
@@ -92,7 +92,7 @@ async function erase(m) {
 function materials() {
   const list = [...S.materials].sort((a, b) => b.used_on.localeCompare(a.used_on) || b.created_at.localeCompare(a.created_at));
   return [
-    canWrite() && btn('스터디 자료 올리기', () => write(), 'main'),
+    btn('스터디 자료 올리기', () => write(), 'main'),
     list.length ? list.map((m) => h('section', { class: 'card' },
       h('div', { class: 'row' }, h('div', {}, h('h2', {}, m.title), h('p', { class: 'soft' }, `${longDate(m.used_on)}, ${nameOf(m.author)}`)),
         h('div', { class: 'actions' }, isMine(m) && btn('고치기', () => write(m), 'small'), canDelete(m) && btn('지우기', () => erase(m), 'small'))),
@@ -100,7 +100,7 @@ function materials() {
       h('ul', { class: 'notes' }, S.material_notes.filter((n) => n.material_id === m.id).map((n) => h('li', {},
         h('strong', {}, nameOf(n.author)), h('p', { class: 'text' }, n.body),
         h('div', { class: 'actions' }, isMine(n) && btn('고치기', () => note(m, n), 'small'), canDelete(n) && btn('지우기', () => eraseNote(n), 'small'))))),
-      canWrite() && btn('메모 추가', () => note(m), 'small'))) : h('p', { class: 'empty' }, '아직 올린 자료가 없어요'),
+      btn('메모 추가', () => note(m), 'small'))) : h('p', { class: 'empty' }, '아직 올린 자료가 없어요'),
   ];
 }
 

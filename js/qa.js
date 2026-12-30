@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf, at } from './store.js';
+import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, nameOf } from './store.js';
 import { h, btn, ask, fileList, formDialog, toast } from './ui.js';
 import { kstDate, longDate } from './logic.js';
 
@@ -65,7 +65,7 @@ function card(q) {
     h('ul', { class: 'notes' }, answersOf(q).map((a) => h('li', {},
       h('strong', {}, nameOf(a.author)), h('p', { class: 'text' }, a.body), fileList(filesOf('answer_id', a.id)),
       h('div', { class: 'actions' }, isMine(a) && btn('고치기', () => writeAnswer(q, a), 'small'), canDelete(a) && btn('지우기', () => eraseAnswer(a), 'small'))))),
-    canWrite() && btn('답변 쓰기', () => writeAnswer(q), 'small main'));
+    btn('답변 쓰기', () => writeAnswer(q), 'small main'));
 }
 
 const newest = (solved) => S.questions.filter((q) => q.solved === solved).reverse();
@@ -73,22 +73,22 @@ const newest = (solved) => S.questions.filter((q) => q.solved === solved).revers
 export function qa() {
   const [open, solved] = [newest(false), newest(true)];
   return [
-    canWrite() && btn('질문하기', () => writeQuestion(), 'main'),
+    btn('질문하기', () => writeQuestion(), 'main'),
     h('section', {}, h('h2', {}, '아직 안 풀린 질문'), open.length ? open.map(card) : h('p', { class: 'empty' }, '기다리는 질문이 없어요')),
     solved.length > 0 && h('section', {}, h('h2', {}, '해결된 질문'), solved.map(card)),
   ];
 }
 
-// 건넌방과 사랑방에 보여 줄 안 풀린 질문
+// 건넌방에 보여 줄 안 풀린 질문
 export function asked() {
   const list = newest(false).slice(0, 4);
-  return h('section', { 'aria-label': 'Q&A' }, h('h2', {}, h('a', { href: at('qa') }, 'Q&A')),
+  return h('section', { 'aria-label': 'Q&A' }, h('h2', {}, h('a', { href: '#qa' }, 'Q&A')),
     list.length
       ? h('ul', { class: 'asked' }, list.map((q) => {
         const n = answersOf(q).length;
-        return h('li', {}, h('a', { href: at(`qa/${q.id}`) }, q.title),
+        return h('li', {}, h('a', { href: `#qa/${q.id}` }, q.title),
           h('small', {}, [subjectOf(q), n ? `답변 ${n}개` : '답변 기다리는 중'].filter(Boolean).join(', ')));
       }))
       : h('p', { class: 'empty' }, '기다리는 질문이 없어요'),
-    canWrite() && btn('질문하기', () => writeQuestion(), 'light'));
+    btn('질문하기', () => writeQuestion(), 'light'));
 }

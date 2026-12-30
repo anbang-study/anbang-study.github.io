@@ -1,4 +1,4 @@
-import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf } from './store.js';
+import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, nameOf } from './store.js';
 import { h, btn, ask, fileList, formDialog, linkTo, linkValue, toast } from './ui.js';
 import { groupNews, longDate } from './logic.js';
 
@@ -45,9 +45,9 @@ export function news() {
     h('div', { class: 'row' },
       h('div', { class: 'seg', role: 'group', 'aria-label': '보기' }, VIEWS.map(([key, label]) =>
         h('button', { type: 'button', 'aria-pressed': String(view === key), 'data-key': `view-${key}`, onclick: () => { view = key; document.dispatchEvent(new Event('render')); } }, label))),
-      canWrite() && btn('새로 쓰기', () => write(), 'main')),
+      btn('새로 쓰기', () => write(), 'main')),
     S.news.length
       ? groups.map((g) => h('section', {}, g.title && h('h2', {}, g.title, h('small', {}, ` ${g.items.length}개`)), g.items.map(entry)))
-      : h('p', { class: 'empty' }, canWrite() ? '아직 글이 없어요. 오늘 본 뉴스 하나부터 적어 보세요' : '아직 글이 없어요'),
+      : h('p', { class: 'empty' }, '아직 글이 없어요. 오늘 본 뉴스 하나부터 적어 보세요'),
   ] };
 }

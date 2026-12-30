@@ -1,5 +1,5 @@
 import * as api from './api.js';
-import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, canWrite, nameOf } from './store.js';
+import { S, refresh, savePost, deletePost, filesOf, isMine, canDelete, nameOf } from './store.js';
 import { h, btn, ask, failed, fileList, formDialog, linkTo, toast } from './ui.js';
 import { longDate } from './logic.js';
 
@@ -66,7 +66,7 @@ function talks() {
     t.note && h('p', { class: 'text' }, t.note), fileList(filesOf('talk_id', t.id)),
     h('div', { class: 'actions' }, isMine(t) && btn('고치기', () => write(t), 'small'), canDelete(t) && btn('지우기', () => erase(t), 'small')));
   return [
-    canWrite() && S.papers.length > 0 && btn('발표 자료 올리기', () => write(), 'main'),
+    S.papers.length > 0 && btn('발표 자료 올리기', () => write(), 'main'),
     S.papers.map((p) => {
       const list = S.talks.filter((t) => t.paper_id === p.id).sort((a, b) => b.talk_on.localeCompare(a.talk_on));
       return h('section', {}, h('h2', {}, p.title), list.length ? h('div', { class: 'cards' }, list.map(card)) : h('p', { class: 'empty' }, '아직 올린 자료가 없어요'));

@@ -128,7 +128,8 @@ export function fileProblem(file) {
 }
 export function filePath(folder, uid, name) {
   const ext = name.toLowerCase().match(/.\.([a-z0-9]{1,8})$/)?.[1];
-  return `${folder}/${uid}/${crypto.randomUUID()}${ext ? `.${ext}` : ''}`;
+  // 누구나 보는 사진(open)의 주소에는 계정 번호를 넣지 않는다
+  return `${folder === 'open' ? folder : `${folder}/${uid}`}/${crypto.randomUUID()}${ext ? `.${ext}` : ''}`;
 }
 export const isImage = (mime) => /^image\/(png|jpeg|gif|webp|avif|heic|heif)$/.test(mime);
 export const opensInBrowser = (mime) => mime === 'application/pdf' || isImage(mime);

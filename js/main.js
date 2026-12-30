@@ -1,12 +1,12 @@
 import * as api from './api.js';
-import { S, load, canWrite, at } from './store.js';
+import { S, load, canWrite } from './store.js';
 import { h, btn, formDialog, toast } from './ui.js';
 import { home, room, lattice, subjectWindow } from './home.js';
 import { cert } from './cert.js';
 import { paper } from './paper.js';
 import { news } from './news.js';
 import { exam } from './exam.js';
-import { log } from './log.js';
+import { log, shelf } from './log.js';
 import { daily } from './daily.js';
 import { qa } from './qa.js';
 import { inquiry } from './inquiry.js';
@@ -14,33 +14,37 @@ import { admin, applicants } from './admin.js';
 import { isEvening, today } from './logic.js';
 
 const app = document.getElementById('app');
-const KINDS = { cert, paper, news, exam, log, daily };
+const KINDS = { cert, paper, news, exam, log, daily, shelf };
 
 // 주소: 없음 = 안방, #geonneon = 건넌방, #sarang = 사랑방, #gol = 골방, #haengrang/admin = 행랑방의 관리
-// #s/과목/files = 과목의 자료 페이지, #qa/질문. 앞에 sarang/이 붙으면 손님이 보는 모습이다
-const visiting = () => /^#sarang(\/|$)/.test(location.hash);
-const route = () => location.hash.replace(/^#(sarang(\/|$))?/, '').split('/');
+// #s/과목/files = 과목의 자료 페이지, #qa/질문
+const route = () => location.hash.slice(1).split('/');
 const link = (href, label, cls = '') => h('a', { class: `btn ${cls}`, href }, label);
-const ROOMS = { geonneon: '건넌방', sarang: '사랑방', gol: '골방' };
+const ROOMS = { geonneon: '건넌방', gol: '골방' };
 
 function screen() {
   if (!S.me) return problem('내 정보를 찾지 못했어요. 로그아웃한 뒤 다시 가입해 주세요.');
-  if (S.user && S.account.status !== 'approved') return waiting();
+  if (S.user && !canWrite()) return waiting();
   const [name, id, tab] = route();
-  const study = canWrite() ? 'geonneon' : 'sarang';
   const subject = name === 's' && S.subjects.find((s) => s.id === id && KINDS[s.kind]);
-  if (subject) {
+  if (subject && (canWrite() || subject.secret)) {
     const view = KINDS[subject.kind](subject, tab);
-    return page({ up: subject.secret ? 'gol' : study, title: subject.name, tagline: subject.tagline, tabs: view.tabs, base: at(`s/${id}`), subject, tab: view.tab ?? tab }, view.body);
+    return page({ up: subject.secret ? 'gol' : 'geonneon', title: subject.name, tagline: subject.tagline, tabs: view.tabs, base: `#s/${id}`, subject, tab: view.tab ?? tab }, view.body);
   }
-  if (name === 'qa') return page({ up: study, title: 'Q&A', tagline: '막히면 묻고, 아는 사람이 답해요' }, qa());
-  if (visiting()) return [room(topbar(''), '사랑방', S.user ? '손님에게 이렇게 보여요. 이름과 파일은 가려져요' : '함께 공부한 기록을 구경하는 방이에요. 이름과 파일은 가려 두었어요'), foot()];
-  if (name === 'geonneon') return canWrite() ? [room(topbar(''), '건넌방', '셋이 함께 공부하는 방이에요'), foot()]
-    : doorway('건넌방', h('p', {}, '멤버만 들어올 수 있어요. 공부 글과 진도는 사랑방에서 볼 수 있어요.'), h('div', { class: 'actions' }, link('#sarang', '사랑방 구경하기', 'main'), link('#haengrang', '로그인'), link('#', '안방으로')));
-  if (name === 'gol') return S.me.is_owner ? [room(topbar(''), '골방', '나만 들어오는 방이에요'), foot()]
-    : doorway('골방', h('p', {}, '잠겨 있어요. 방 주인만 들어갈 수 있어요.'), h('div', { class: 'actions' }, link('#', '안방으로', 'main')));
+  if (name === 'qa' && canWrite()) return page({ up: 'geonneon', title: 'Q&A', tagline: '막히면 묻고, 아는 사람이 답해요' }, qa());
+  if (name === 'geonneon' || name === 'qa' || subject) return [room(topbar(''), '건넌방', `셋이 함께 공부하는 방이에요${canWrite() ? '' : '. 글과 자료는 멤버만 볼 수 있어요'}`), foot()];
+  if (name === 'gol' && S.subjects.some((s) => s.secret)) return [room(topbar(''), '골방', golTagline()), foot()];
+  if (name === 'gol') return doorway('골방', h('p', {}, '지금은 잠겨 있어요.'), h('div', { class: 'actions' }, link('#', '안방으로', 'main')));
+  if (name === 'sarang') return doorway('사랑방', h('p', {}, '누구나 보고 쓸 수 있는 방이에요. 지금 채우고 있어요.'), h('div', { class: 'actions' }, link('#', '안방으로', 'main')));
   if (name === 'haengrang') return canWrite() ? service(id) : gate();
   return [home(topbar()), foot()];
+}
+
+// 골방에서 무엇이 공개되어 있는지 나에게는 늘 보여 준다. 과목 이름은 데이터베이스에서 읽는다
+function golTagline() {
+  if (!S.me.is_owner) return '방 주인이 만든 것을 걸어 두는 방이에요';
+  const open = S.subjects.filter((s) => s.open).map((s) => s.name);
+  return open.length ? `다른 사람에게는 ${open.join(', ')}만 보여요. 나머지는 나만 봐요` : '나만 들어오는 방이에요';
 }
 
 // 행랑방: 두 사람에게는 문의만, 나에게는 가입 신청과 관리도 보인다
@@ -58,7 +62,7 @@ function topbar(up) {
       : h('a', { class: 'brand', href: `#${up}` }, `← ${ROOMS[up] ?? '안방'}`),
     h('nav', {},
       applied > 0 && link('#haengrang/people', `가입 신청 ${applied}`, 'alert'),
-      S.user ? btn(S.account.name, account) : link('#haengrang', '로그인')));
+      S.user ? btn(S.me.name, account) : link('#haengrang', '로그인')));
 }
 const foot = () => h('footer', {}, S.user ? ['고칠 점이 보이면 ', h('a', { href: '#haengrang' }, '문의하기')] : '구경하는 중이에요. 글은 멤버만 쓸 수 있어요');
 
@@ -132,12 +136,12 @@ function gate() {
     field('email', '이메일', { type: 'email', autocomplete: 'username' }),
     field('password', '비밀번호', { type: 'password', minlength: 6, autocomplete: joining ? 'new-password' : 'current-password' }),
     joining && field('again', '비밀번호 확인', { type: 'password', minlength: 6, autocomplete: 'new-password' }),
-    joining && h('small', { class: 'hint' }, '비밀번호는 6자 이상이에요. 확인 메일은 가지 않으니 주소를 한 번 더 봐 주세요. 올린 글은 로그인하지 않은 사람도 볼 수 있어요. 이름과 파일은 가려져요.'),
+    joining && h('small', { class: 'hint' }, '비밀번호는 6자 이상이에요. 확인 메일은 가지 않으니 주소를 한 번 더 봐 주세요. 올린 글과 자료는 승인된 멤버만 볼 수 있어요.'),
     message, h('div', { class: 'actions' }, send));
   const swap = (to, label) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(joining === to), onclick: () => { joining = to; render(); } }, label);
   return doorway('행랑방', h('p', {}, '안방에 처음 오셨으면 가입 신청을 해 주세요'),
     h('div', { class: 'seg', role: 'tablist' }, swap(false, '로그인'), swap(true, '가입 신청')), form,
-    h('a', { class: 'out', href: '#sarang' }, '로그인 없이 구경하기'), h('a', { class: 'out', href: '#' }, '안방으로'));
+    h('a', { class: 'out', href: '#' }, '로그인 없이 구경하기'));
 }
 
 function waiting() {
@@ -161,7 +165,7 @@ let turn = 0;
 async function open() {
   const mine = ++turn;
   try {
-    await load(visiting());
+    await load();
     if (mine === turn) render();
   } catch (error) {
     if (mine !== turn) return;
@@ -177,9 +181,9 @@ window.addEventListener('hashchange', async () => {
 });
 document.addEventListener('render', render);
 document.addEventListener('recheck', async () => {
-  const before = S.account?.status;
-  await load(visiting()).catch(() => {});
-  if (before === 'approved' && S.account?.status !== 'approved') {
+  const before = S.me?.status;
+  await load().catch(() => {});
+  if (before === 'approved' && S.me?.status !== 'approved') {
     document.querySelectorAll('dialog').forEach((d) => d.close());
     render();
   }

@@ -83,7 +83,7 @@ h1.brand { font-size: clamp(2.25rem, 4vw, 2.875rem); padding: 0; }
 
 .panel { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: calc(1.875rem + 4.7%) 0.75rem 1rem; border-left: 10px solid var(--wood); color: inherit; text-align: center; text-decoration: none; }
 .panel:first-child { border-left: 0; }
-.panel:hover .window, .panel:focus-visible .window { box-shadow: 0 0 26px 6px rgb(255 226 140 / 0.8); }
+a.panel:hover .window, .panel:focus-visible .window { box-shadow: 0 0 26px 6px rgb(255 226 140 / 0.8); }
 .panel:focus-visible { outline-offset: -5px; }
 .words { display: grid; line-height: 1.45; }
 .words strong { font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.25; margin-bottom: 0.125rem; }
@@ -162,7 +162,6 @@ main.wrap > *, .card, .trio > *, .cards > *, .duo > * { min-width: 0; }
 .out { text-underline-offset: 0.25em; }
 
 .check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
-.check.still { cursor: default; }
 .mark { color: var(--soft); padding: 0.0625rem 0.5rem; }
 .mark.on { background: var(--pine); color: #fff; border-radius: 3px; }
 input[type='checkbox'], input[type='radio'] { width: 1.25rem; height: 1.25rem; accent-color: var(--pine); flex: none; }
@@ -228,6 +227,17 @@ progress::-moz-progress-bar { background: #ffdc78; }
 .story .photo { position: relative; }
 .story .photo img { flex-basis: auto; width: auto; max-width: 100%; height: 14rem; max-height: none; }
 .story .photo:has(img) span { position: absolute; clip-path: inset(50%); }
+
+/* 다른 사람에게 보이는 골방: 사진이 먼저 보인다 */
+.review { font-family: var(--display); font-size: 1.125rem; line-height: 1.7; }
+.gallery .card { padding: 0.75rem; }
+.gallery .files li { flex: 1 1 45%; }
+.gallery .files li:first-child { flex-basis: 100%; }
+.gallery .photo { position: relative; width: 100%; padding: 0; border: 0; }
+.gallery .photo img { width: 100%; max-width: none; max-height: none; aspect-ratio: 4 / 3; }
+.gallery .photo:has(img) span { position: absolute; clip-path: inset(50%); }
+.gallery .card > :not(.files) { padding-inline: 0.5rem; }
+.gallery .card > :last-child { padding-bottom: 0.5rem; }
 
 /* 창과 글쓰기 */
 dialog { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 1.25rem; border: 0; border-top: 10px solid var(--wood); border-radius: 4px; background: var(--paper); color: var(--ink); }
@@ -302,7 +312,7 @@ textarea { resize: vertical; text-wrap: wrap; }
 @media (max-width: 560px) {
   /* 달은 제목 옆에 작게 두고, 할 것은 화면 폭을 다 쓴다 */
   .today { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem; min-height: 0; padding-bottom: 1.5rem; }
-  .today > div { display: contents; }
+  .today > div:not(.dday) { display: contents; }
   .today h2 { margin: 0; }
   .today .todo { grid-row: 2; grid-column: 1 / -1; gap: 0; justify-items: stretch; font-size: 0.9375rem; }
   .today .todo li + li { border-top: 1px solid rgb(255 255 255 / 0.2); }

@@ -5,6 +5,7 @@ import { S, refresh, savePost, deletePost, filesOf } from './store.js';
 import { h, btn, ask, failed, fileList, filePicker, formDialog, toast } from './ui.js';
 import { eventsOn, todoItems } from './home.js';
 import { addDays, longDate, lookBack, monthWeeks, questionFor } from './logic.js';
+import { shrink } from './photo.js';
 
 const TABS = [['morning', '아침'], ['evening', '저녁'], ['records', '기록']];
 const on = (rows, day) => rows.filter((r) => r.day === day);
@@ -90,21 +91,6 @@ function morning() {
 
 // 저녁 ------------------------------------------------------------------------------
 
-// 휴대폰 사진은 한 장이 몇 MB라 보관함이 금방 찬다. 큰 사진은 긴 쪽을 1600픽셀로 줄이고, 못 여는 형식은 그대로 둔다
-async function shrink(file) {
-  const photo = file.type === 'image/gif' ? null : await createImageBitmap(file).catch(() => null);
-  if (!photo) return file;
-  const scale = Math.min(1, 1600 / Math.max(photo.width, photo.height));
-  if (scale === 1 && file.size < 1024 * 1024) return file;
-  const canvas = h('canvas', { width: Math.round(photo.width * scale), height: Math.round(photo.height * scale) });
-  const pen = canvas.getContext('2d');
-  pen.fillStyle = '#fff';
-  pen.fillRect(0, 0, canvas.width, canvas.height);
-  pen.drawImage(photo, 0, 0, canvas.width, canvas.height);
-  photo.close();
-  const small = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-  return small ? new File([small], `${file.name.replace(/\.[^.]*$/, '')}.jpg`, { type: 'image/jpeg' }) : file;
-}
 async function save({ id, row, files, progress }) {
   const add = [];
   for (const file of files.add) add.push(await shrink(file)); // 한 장씩 해야 휴대폰 메모리가 버틴다

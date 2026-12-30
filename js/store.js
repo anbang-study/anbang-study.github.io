@@ -14,33 +14,30 @@ const SORT = {
   questions: 'created_at', answers: 'created_at', inquiries: 'created_at', plans: 'created_at', tasks: 'created_at', daily: 'day',
 };
 
-// account는 로그인한 사람, me는 지금 화면을 보는 사람. 멤버가 사랑방에 있으면 me는 손님이다
-export const S = { user: null, account: null, me: null, today: today(), evening: isEvening(), people: [], members: [] };
+export const S = { user: null, me: null, today: today(), evening: isEvening(), people: [], members: [] };
 
 const compare = (key) => (a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0);
 
 const keep = (table, rows) => { S[table] = SORT[table] ? rows.sort(compare(SORT[table])) : rows; };
 const read = async (table) => keep(table, await api.list(table, TABLES[table]));
 
-// 로그인하지 않았거나 사랑방에 들어온 손님. 데이터베이스가 이름과 파일을 가려서 골라 준 것만 본다.
 const GUEST = { id: 'guest', name: '손님', status: 'guest', is_owner: false };
 export const canWrite = () => S.me.status === 'approved';
-// 손님이 보는 페이지의 주소는 모두 사랑방 안에 있다
-export const at = (path) => `#${canWrite() ? '' : 'sarang/'}${path}`;
 
-// 로그인 상태와 승인 상태를 먼저 확인하고, 승인된 사람일 때만 나머지를 읽는다
-export async function load(visiting) {
+// 로그인 상태와 승인 상태를 먼저 확인하고, 승인된 사람일 때만 표를 읽는다.
+// 손님과 두 사람은 골방에서 공개한 것만 보므로, 데이터베이스가 골라 준 것(guestView)을 받는다
+export async function load() {
   const user = await api.auth.user();
-  const everyone = user ? await api.list('people') : [];
-  const account = everyone.find((p) => p.id === user.id) ?? null;
-  const guest = !user || (visiting && account?.status === 'approved') ? await api.guestView() : null;
-  const people = guest ? guest.people : everyone;
-  const me = guest ? GUEST : account;
-  if (guest) for (const table of Object.keys(TABLES)) keep(table, guest[table] ?? []); // 손님에게 오지 않는 표는 비운다
-  if (me?.status === 'approved') await Promise.all(Object.keys(TABLES).map(read));
+  const people = user ? await api.list('people') : [];
+  const me = user ? people.find((p) => p.id === user.id) ?? null : GUEST;
+  const member = me?.status === 'approved';
+  const [view] = await Promise.all([!user || (member && !me.is_owner) ? api.guestView() : null, ...(member ? Object.keys(TABLES).map(read) : [])]);
+  // 화면을 빠르게 옮겨 다녀 동시에 두 번 읽어도 공개한 칸이 겹치지 않게 한다
+  if (view && member) S.subjects = [...S.subjects, ...view.subjects].filter((s, n, all) => all.findIndex((x) => x.id === s.id) === n);
+  if (!member) for (const table of Object.keys(TABLES)) keep(table, view?.[table] ?? []);
   // 내가 맨 앞, 그다음 관리자, 그다음 승인된 순서
   people.sort((a, b) => (b === me) - (a === me) || b.is_owner - a.is_owner || (a.approved_at ?? '9').localeCompare(b.approved_at ?? '9'));
-  Object.assign(S, { user, account, me, people, members: people.filter((p) => p.status === 'approved'), today: today(), evening: isEvening() });
+  Object.assign(S, { user, me, people, members: people.filter((p) => p.status === 'approved'), today: today(), evening: isEvening() });
 }
 
 export async function refresh(...tables) {
