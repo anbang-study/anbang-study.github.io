@@ -94,6 +94,11 @@ a.panel:hover .window, .panel:focus-visible .window { box-shadow: 0 0 26px 6px r
 .yard section { display: grid; gap: 1rem; align-content: start; justify-items: start; min-width: 0; }
 .yard section > :not(.btn) { width: 100%; }
 .yard section:only-child { grid-column: 1 / -1; }
+.yard:has(.note) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) {
+  .yard:has(.note) { grid-template-columns: minmax(0, 1fr) 22rem; }
+  .yard .note { order: 1; }
+}
 .yard h2 a { text-underline-offset: 0.25em; text-decoration-color: var(--night-line); }
 .yard .empty, .yard small, .yard .soft { color: var(--night-soft); }
 .yard .dates li { border-color: var(--night-line); }
@@ -325,14 +330,17 @@ details[open] > summary { margin-bottom: 0.5rem; }
 /* 사랑방의 나머지와 플래너 */
 .dots { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-/* 첫 화면의 플래너 종이 */
-.note { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.5rem 1rem; padding: 1rem 1.25rem; border-radius: 4px; background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: 0 8px 22px rgb(20 24 50 / 0.4); }
+/* 달력 옆에 걸린 플래너 족자. 줄 간격과 글 한 줄의 높이가 같다 */
+.note { position: relative; display: grid; grid-template: auto 1fr / auto 1fr; align-items: baseline; gap: 0.75rem 1rem; margin: 0.3125rem 0.5rem; padding: 1.25rem 1.25rem 0.75rem; background: var(--paper); color: var(--ink); text-decoration: none; }
 .note:hover { background: #fff; }
-.note strong { font-size: 1.625rem; }
-.note > span { justify-self: end; font-size: 1.0625rem; }
+.note::before, .note::after { content: ''; position: absolute; left: -0.5rem; right: -0.5rem; height: 0.625rem; border-radius: 5px; background: linear-gradient(#96664a, var(--wood) 70%, #3d2519); }
+.note::before { top: -0.3125rem; }
+.note::after { bottom: -0.3125rem; }
+.note strong { font-size: 1.5rem; }
+.note > span { justify-self: end; }
 .note > span::after { content: ' ›'; }
-.note ul { grid-column: 1 / -1; min-width: 0; }
-.note li { padding-block: 0.4375rem; border-top: 1px solid var(--line); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note ul { grid-column: 1 / -1; align-self: stretch; min-width: 0; min-height: 7.5rem; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 2.5rem); }
+.note li { line-height: 2.5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .card .line { flex-wrap: wrap; }
 .plan input:first-child { flex: 1 1 12rem; }
 .plan .when { flex: 0 0 8.5rem; }
@@ -353,9 +361,6 @@ details[open] > summary { margin-bottom: 0.5rem; }
   .week .card > form { grid-column: 3; grid-row: 1 / span 2; }
   .week .card > :nth-child(2):nth-last-child(2) { grid-row: 1 / span 2; } /* 가운데 칸에 하나뿐이면 줄 가운데에 */
   .week .plan input:first-child { flex-basis: 8rem; }
-  /* 종이가 집의 한가운데에 오게 양옆을 같은 폭으로 둔다 */
-  .today:has(.note) { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 28rem) minmax(14rem, 1fr); }
-  .today .dday { justify-self: end; }
 }
 
 @media (max-width: 820px) {
@@ -385,7 +390,6 @@ details[open] > summary { margin-bottom: 0.5rem; }
   .agenda li > span { font-size: 0.9375rem; color: var(--night-soft); }
   .agenda .event { font-size: 1.0625rem; margin: 0; padding-block: 0.25rem; }
   .today { flex-wrap: wrap; padding-bottom: 2rem; }
-  .note { order: 1; flex-basis: 100%; }
   .grid { font-size: 0.9375rem; }
   .grid th, .grid td { padding: 0.5rem 0.375rem; }
   .grid .badge { padding-inline: 0.375rem; font-size: 0.875rem; }
@@ -400,9 +404,6 @@ details[open] > summary { margin-bottom: 0.5rem; }
   .today { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.75rem 1rem; min-height: 0; padding-bottom: 1.5rem; }
   .today > div:not(.dday) { display: contents; }
   .today h2 { margin: 0; }
-  .note { grid-row: 2; grid-column: 1 / -1; padding: 0.75rem 1rem; }
-  .note strong { font-size: 1.375rem; }
-  .note ul { display: none; }
   .today .todo { grid-row: 3; grid-column: 1 / -1; gap: 0; justify-items: stretch; font-size: 0.9375rem; }
   .today .todo li + li { border-top: 1px solid rgb(255 255 255 / 0.2); }
   .today .todo a { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; text-decoration: none; }
@@ -427,7 +428,7 @@ details[open] > summary { margin-bottom: 0.5rem; }
   .top nav { flex: none; flex-wrap: nowrap; gap: 0.375rem; }
   .welcome { white-space: nowrap; }
 }
-@media (max-width: 374px) { .status { font-size: 0.8125rem; } }
+@media (max-width: 374px) { .status { font-size: 0.8125rem; } .note { padding-inline: 1rem; column-gap: 0.5rem; } .note > span { font-size: 0.9375rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* 사랑방: 넓은 화면에서는 벽을 넓게 쓴다 */

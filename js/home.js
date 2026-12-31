@@ -2,7 +2,7 @@ import * as api from './api.js';
 import { S, refresh, isMine, canDelete, canWrite, nameOf } from './store.js';
 import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
-import { leftCount, note } from './planner.js';
+import { leftCount, note, planned } from './planner.js';
 import { comingDates, dateList } from './exam.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
@@ -111,12 +111,11 @@ export const todoItems = () => links(todos());
 
 function todayBar() {
   const next = dday(S.exam_dates, S.today);
-  const list = links([...dayTodos(), ...todos()].filter(([href]) => href !== '#planner')); // 플래너는 옆의 카드에 있다
+  const list = links([...dayTodos(), ...todos(), ...(canWrite() && !planned() ? [['#planner', '플래너: 오늘 할 일 적기']] : [])]);
   const title = canWrite() ? '오늘 할 것' : '구경 중이에요';
   const empty = canWrite() ? '다 했어요' : h('a', { href: '#gol' }, '골방에 걸어 둔 것 보러 가기');
   return h('section', { class: 'today', 'aria-label': title },
     h('div', {}, h('h2', {}, title), h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
-    canWrite() && note(),
     next && h(canWrite() ? 'a' : 'div', { class: 'dday', href: canWrite() && `#s/${find('exam').id}` }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
 }
 
@@ -235,7 +234,7 @@ function exams() {
 
 export const home = (top) => h('main', { class: 'home' },
   h('div', { class: 'sky' }, top, todayBar(), house('방', doors())),
-  h('div', { class: 'yard' }, canWrite() ? calendar() : exams()));
+  h('div', { class: 'yard' }, canWrite() ? [note(), calendar()] : exams()));
 
 // 과목이 창으로 늘어선 방. 골방에는 내 과목이, 건넌방에는 함께 하는 과목이 있다
 export function room(top, name, tagline) {

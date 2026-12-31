@@ -13,14 +13,15 @@ const on = (day) => S.planner.filter((p) => !p.goal && p.day === day).sort(byTim
 const goals = (start) => S.planner.filter((p) => p.goal && p.day === start).sort(byTime);
 const leftToday = () => on(S.today).filter((p) => !p.done);
 export const leftCount = () => leftToday().length;
+export const planned = () => on(S.today).length > 0;
 const at = (item) => item.starts && h('b', { class: 'at' }, `${item.starts.slice(0, 5)} `);
 
-// 첫 화면에 붙여 두는 종이 한 장. 오늘 남은 일을 셋까지 보여 준다
+// 달력 옆에 걸어 두는 족자. 오늘 남은 일을 여덟 개까지 보여 준다
 export function note() {
   const left = leftToday();
-  const state = left.length ? `오늘 ${left.length}개 남음` : on(S.today).length ? '오늘 할 일을 다 했어요' : '오늘 할 일을 적어 보세요';
+  const state = left.length ? `오늘 ${left.length}개 남음` : planned() ? '오늘 할 일을 다 했어요' : '오늘 할 일을 적어 보세요';
   return h('a', { class: 'note', href: '#planner' }, h('strong', {}, '플래너'), h('span', {}, state),
-    left.length > 0 && h('ul', {}, left.slice(0, 3).map((item) => h('li', {}, at(item), item.title))));
+    h('ul', {}, left.slice(0, 8).map((item) => h('li', {}, at(item), item.title))));
 }
 
 async function change(item, patch) {
