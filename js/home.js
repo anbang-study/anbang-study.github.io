@@ -50,9 +50,10 @@ const summary = (subject) => SUMMARY[subject.kind](subject);
 // 업데이트 직후 브라우저에 예전 코드가 남아 있으면 새로 생긴 과목 종류를 모를 수 있다. 그 칸만 빼고 연다
 const subjectsIn = (secret) => S.subjects.filter((s) => SUMMARY[s.kind] && Boolean(s.secret) === secret);
 
-export function lattice({ lit, cols }) {
+// shade: 창호지에 비치는 그림자 (shade.svg)
+export function lattice({ lit, cols, shade }) {
   const rest = lit.length % cols;
-  return h('span', { class: 'window', 'data-cols': cols, 'aria-hidden': 'true' },
+  return h('span', { class: 'window', 'data-cols': cols, 'data-shade': shade, 'aria-hidden': 'true' },
     lit.map((on, n) => h('i', { class: on === true ? 'lit' : on || null, 'data-span': rest && n === lit.length - 1 ? cols - rest + 1 : null })));
 }
 const shut = () => h('span', { class: 'window shut', 'aria-hidden': 'true' });

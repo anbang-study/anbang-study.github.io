@@ -50,6 +50,23 @@ export function certState(cert, cycle, person, now) {
   return now <= cycle.end ? 'before' : 'missed';
 }
 
+// 평점 ------------------------------------------------------------------------
+
+export const POINTS = { 'A+': 4.5, A0: 4.3, 'A-': 4, 'B+': 3.5, B0: 3.3, 'B-': 3, 'C+': 2.5, C0: 2.3, 'C-': 2, 'D+': 1.5, D0: 1.3, 'D-': 1, F: 0 };
+// counted 평점에 들어가는 학점, earned 딴 학점(F는 빼고 P는 넣음), points 학점과 평점을 곱한 합
+export function gpa(rows) {
+  const [scored, passed] = [rows.filter((r) => r.grade in POINTS), rows.filter((r) => r.grade === 'P')];
+  const sum = (list, of) => list.reduce((n, r) => n + of(r), 0);
+  const credit = (r) => r.credit;
+  return {
+    counted: sum(scored, credit),
+    earned: sum(scored.filter((r) => r.grade !== 'F'), credit) + sum(passed, credit),
+    points: Math.round(sum(scored, (r) => r.credit * POINTS[r.grade]) * 100) / 100,
+  };
+}
+// 앞으로 ahead 학점을 들어 평균을 target으로 만들려면 받아야 하는 평점
+export const needed = (points, counted, target, ahead) => (ahead > 0 ? Math.round(((target * (counted + ahead) - points) / ahead) * 100) / 100 : null);
+
 // 일정 ------------------------------------------------------------------------
 
 export function dday(dates, now) {

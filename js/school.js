@@ -1,105 +1,102 @@
-// 숭실대 학사 안내. 학교 홈페이지에서 2026-12-31에 확인한 내용을 짧게 정리했다. 학기가 바뀌면 DATES와 CHECKED를 고친다.
+// 숭실대 학사 안내와 평점 계산기. 보이는 내용은 data/school.js에 있다.
 import { S } from './store.js';
-import { h, linkTo } from './ui.js';
-import { ddayText, diffDays, longDate } from './logic.js';
+import { h, ask, btn, linkTo } from './ui.js';
+import { POINTS, ddayText, diffDays, gpa, longDate, needed } from './logic.js';
+import { CHECKED, CREDITS, DATES, GUIDES, LINKS, NEWS, PLACES } from '../data/school.js';
 
-const CHECKED = '2026년 12월 31일';
-const SITE = 'https://ssu.ac.kr/학사';
+const FIRST = 8; // 먼저 보여 주는 일정 수
+const RANGE = ['97~100', '94~96', '90~93', '87~89', '84~86', '80~83', '77~79', '74~76', '70~73', '67~69', '64~66', '60~63', '0~59'];
+const draw = () => document.dispatchEvent(new Event('render'));
+let [allDates, word] = [false, ''];
 
-// [시작, 끝, 내용]
-const DATES = [
-  ['2026-11-24', '2027-01-07', '국가장학금 1차 신청 (마지막 날 18시까지)'],
-  ['2026-11-24', '2027-01-14', '국가장학금 서류 제출, 가구원 동의'],
-  ['2027-01-04', null, '1학기 휴학·복학 신청 시작 (1차)'],
-  ['2027-01-08', null, '2학기 성적증명서 발급 시작'],
-  ['2027-01-11', '2027-01-13', '1학기 전과 신청'],
-  ['2027-01-14', null, '겨울 계절제 종강'],
-  ['2027-02-18', null, '수강신청 (4학년)'],
-  ['2027-02-19', null, '전기 학위수여식'],
-  ['2027-02-22', '2027-02-25', '수강신청 (학년별, 전체)'],
-  ['2027-02-22', '2027-02-26', '등록금 납부'],
-  ['2027-02-23', '2027-02-26', '휴학·복학 신청 (2차)'],
-  ['2027-03-02', null, '1학기 개강'],
-  ['2027-03-02', '2027-03-08', '수강신청 확인과 변경'],
-  ['2027-03-03', '2027-03-05', '추가 등록'],
-  ['2027-03-15', '2027-03-19', '수강신청 취소'],
-  ['2027-04-06', '2027-04-19', '중간 강의평가'],
-  ['2027-05-04', '2027-05-14', '다전공 신청'],
-  ['2027-05-25', '2027-06-07', '기말 강의평가'],
-  ['2027-06-08', '2027-06-14', '기말시험 기간'],
-  ['2027-06-15', '2027-06-21', '보강주'],
-  ['2027-06-21', null, '1학기 종강'],
-  ['2027-06-22', null, '여름 계절제 개강'],
-  ['2027-06-28', '2027-06-30', '성적 이의 신청'],
-];
+// 평점 계산기. 적은 것은 이 브라우저에만 남는다
+const blank = () => ({ rows: Array.from({ length: 5 }, () => ({ name: '', credit: '', grade: '' })), credit: '', score: '', goal: '', ahead: '' });
+let sheet = JSON.parse(localStorage.getItem('gpa')) ?? blank();
+function calculator() {
+  const say = h('output', { class: 'said' });
+  function show() {
+    const now = gpa(sheet.rows.map((r) => ({ credit: Number(r.credit), grade: r.grade })));
+    const [credit, score, goal, ahead] = ['credit', 'score', 'goal', 'ahead'].map((k) => Number(sheet[k]) || 0);
+    const [counted, points] = [credit + now.counted, credit * score + now.points];
+    const lines = [];
+    if (now.earned || now.counted) lines.push([`이번 학기 ${now.counted ? (now.points / now.counted).toFixed(2) : 'P'}`, `${now.earned}학점`]);
+    if (credit && score) lines.push([`모두 합치면 ${(points / counted).toFixed(2)}`, `${credit + now.earned}학점`]);
+    if (credit) lines.push([credit + now.earned >= CREDITS ? '졸업 학점은 채웠어요' : `졸업까지 ${CREDITS - credit - now.earned}학점 남았어요`, `${CREDITS}학점 기준`]);
+    if (goal && ahead && counted) {
+      const must = needed(points, counted, goal, ahead);
+      lines.push([must > 4.5 ? `${ahead}학점 모두 A+를 받아도 ${goal.toFixed(2)}이 안 돼요` : must <= 0 ? '이미 넉넉해요' : `앞으로 ${ahead}학점을 평균 ${must.toFixed(2)}로 받으면 돼요`, `목표 ${goal.toFixed(2)}`]);
+    }
+    say.replaceChildren(...(lines.length ? lines : [['학점과 등급을 고르면 여기에 나와요', '']]).map(([big, small]) => h('p', {}, h('strong', {}, big), ' ', h('small', {}, small))));
+  }
+  const keep = (target, key) => (e) => { target[key] = e.target.value; localStorage.setItem('gpa', JSON.stringify(sheet)); show(); };
+  const subject = (row, i) => h('div', { class: 'subject' },
+    h('input', { name: 'name', 'aria-label': `${i + 1}번째 과목 이름`, placeholder: '과목', maxlength: 40, value: row.name, oninput: keep(row, 'name') }),
+    h('input', { name: 'credit', type: 'number', min: 0, max: 20, step: 0.5, 'aria-label': `${i + 1}번째 과목 학점`, placeholder: '학점', value: row.credit, oninput: keep(row, 'credit') }),
+    h('select', { name: 'grade', 'aria-label': `${i + 1}번째 과목 등급`, value: row.grade, oninput: keep(row, 'grade') }, h('option', { value: '' }, '등급'), [...Object.keys(POINTS), 'P'].map((g) => h('option', { value: g }, g))));
+  const field = (id, key, label, props) => h('div', { class: 'field' }, h('label', { for: id }, label), h('input', { id, type: 'number', min: 0, value: sheet[key], oninput: keep(sheet, key), ...props }));
+  show();
+  return h('section', { class: 'card gpa' }, h('h2', {}, '평점 계산기'),
+    h('div', { class: 'duo' },
+      h('div', { class: 'form' }, h('h3', {}, '이번 학기'), sheet.rows.map(subject),
+        h('div', { class: 'row' }, btn('과목 추가', () => { sheet.rows.push({ name: '', credit: '', grade: '' }); localStorage.setItem('gpa', JSON.stringify(sheet)); draw(); }, 'small'),
+          btn('비우기', async () => { if (!(await ask('계산기에 적은 것을 모두 지울까요?', '비우기'))) return; sheet = blank(); localStorage.removeItem('gpa'); draw(); }, 'small'))),
+      h('div', { class: 'form' }, h('h3', {}, '지금까지와 목표'),
+        h('div', { class: 'pair' }, field('before-credit', 'credit', '지금까지 딴 학점', { max: 200, step: 0.5 }), field('before-score', 'score', '지금까지 평점평균', { max: 4.5, step: 0.01 })),
+        h('div', { class: 'pair' }, field('goal', 'goal', '목표 평점', { max: 4.5, step: 0.01 }), field('ahead', 'ahead', '앞으로 들을 학점', { max: 200, step: 0.5 })), say)),
+    h('p', { class: 'soft' }, '과목 이름은 비워 두어도 돼요. 적은 것은 이 브라우저에만 남고 아무도 볼 수 없어요. 학교가 셈하는 방법에 따라 0.01쯤 다를 수 있어요.'),
+    h('details', {}, h('summary', {}, '등급별 평점과 점수'), h('table', { class: 'grid' },
+      h('thead', {}, h('tr', {}, ['등급', '평점', '점수'].map((t) => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, Object.entries(POINTS).map(([grade, point], i) => h('tr', {}, [grade, point.toFixed(1), RANGE[i]].map((cell) => h('td', {}, cell))))))));
+}
 
-const GUIDES = [
-  ['수강신청', '학사정보/학점이수/', [
-    '한 학기에 19학점까지 들어요. 1학년은 22학점까지지만 한 해 38학점을 넘을 수 없어요.',
-    '평점평균이 4.0 이상이면 3학점을 더 신청할 수 있어요.',
-    '계절제는 재학생이 한 학기에 6학점까지 들어요. 수업료를 따로 내요.',
-    'u-SAINT에서 시간표를 보고, 예비수강신청(장바구니)에 담은 뒤, 수강신청 전용 로그인으로 신청해요.',
-    '수강신청 취소는 정해진 기간에 최대 6학점까지 할 수 있어요.',
-  ]],
-  ['재수강', '학사정보/성적/', [
-    'C+ 이하인 과목만 다시 들을 수 있고, 성적은 A-까지 나와요.',
-    '졸업할 때까지 들을 수 있는 과목 수가 학교 안내마다 달라요. 성적 페이지에는 10과목, 학점이수 페이지에는 8과목이라고 적혀 있으니 학사팀에 확인하세요.',
-    '신청할 때 "재수강" 창이 뜨는지 꼭 보세요. 안 뜨면 학사팀에 재수강 처리를 부탁해야 해요.',
-  ]],
-  ['성적', '학사정보/성적/', [
-    '수강 인원이 10명 이상이면 A는 40% 이내, A와 B를 합쳐 80% 이내로 줘요.',
-    '9명 이하인 과목, P/F 과목, 전공 영어강의는 이 비율을 따르지 않아요.',
-    '성적 이의 신청은 성적이 나온 뒤 사흘 정도만 받으니 날짜를 놓치지 마세요.',
-  ]],
-  ['휴학과 등록금', '학사일정/?years=2027', [
-    '학기가 시작된 뒤에는 휴학이 늦을수록 돌려받는 수업료가 줄어요. 아래는 2027학년도 1학기 기준이에요.',
-    '3월 1일~7일: 전액 반환',
-    '3월 8일~31일: 1/6을 빼고 반환',
-    '4월 1일~30일: 1/3을 빼고 반환',
-    '5월 1일~30일: 1/2을 빼고 반환',
-  ]],
-  ['국내 대학 학점교류', '학생교류지원/', [
-    '3학기부터 7학기까지의 재학생이고 평점평균이 3.0 이상이면 신청할 수 있어요.',
-    '다른 학교에서 딴 학점은 졸업학점의 1/3까지 인정되고, 한 학기 최대 신청 학점에 들어가요.',
-    '교양필수, 전공기초, 전공필수, 다전공 과목은 숭실대에서 들어야 해요.',
-    '신청서를 써서 학과 사무실에 내고 승인을 받은 뒤, 상대 학교 일정에 맞춰 수강신청을 해요.',
-  ]],
-  ['전과와 다전공', '교육·교과과정/전과-다전공/', [
-    '전과는 2, 3학년이 해마다 1월 초중순에 신청해요. 한 번에 한 학과만 되고, 승인되면 되돌릴 수 없어요.',
-    '복수전공과 부전공은 한 학기 이상 다닌 사람이 학기마다 신청할 수 있어요.',
-    '복수전공은 두 개까지, 부전공은 수 제한이 없어요. 요건을 못 채운 다전공은 졸업 전에 포기 신청을 해야 졸업할 수 있어요.',
-    'u-SAINT의 학사관리, 학적변동에서 신청해요.',
-  ]],
-  ['졸업', '학사정보/졸업/', [
-    '8학기 이상 다니고, 입학한 해의 이수구분별 학점 기준을 채워야 해요. 학과마다 달라요.',
-    '조기졸업은 6학기나 7학기 초에 신청하고, 총 평점평균이 4.0 이상이어야 해요.',
-    '졸업논문을 쓰는 학과는 졸업 10개월 전까지 계획서를 내고 지도교수를 배정받아요.',
-  ]],
-  ['국가장학금', null, [
-    '재학생은 1차에 신청하는 것이 원칙이에요. 2차 신청으로 받는 것은 재학 중 두 번까지예요.',
-    '직전 학기에 12학점 이상 듣고 평균 80점 이상이어야 해요.',
-    '신청하지 않으면 교내장학금도 못 받을 수 있으니 소득과 상관없이 신청하세요.',
-  ]],
-];
-const GRADES = [['A+', '4.5', '97~100'], ['A0', '4.3', '94~96'], ['A-', '4.0', '90~93'], ['B+', '3.5', '87~89'], ['B0', '3.3', '84~86'], ['B-', '3.0', '80~83'],
-  ['C+', '2.5', '77~79'], ['C0', '2.3', '74~76'], ['C-', '2.0', '70~73'], ['D+', '1.5', '67~69'], ['D0', '1.3', '64~66'], ['D-', '1.0', '60~63'], ['F', '0', '0~59']];
+function guides() {
+  const plain = (text) => text.replace(/\s/g, '').toLowerCase();
+  const cards = GUIDES.map(([group, list]) => {
+    const items = list.map(([name, lines, link]) => ({ text: plain([group, name, ...lines].join(' ')), el: h('details', {}, h('summary', {}, name), h('ul', { class: 'dots' }, lines.map((line) => h('li', {}, line))), linkTo(link, '학교 안내 보기')) }));
+    return { items, el: h('section', { class: 'card' }, h('h3', {}, group), items.map((i) => i.el)) };
+  });
+  const none = h('p', { class: 'empty', role: 'status' }, '맞는 안내가 없어요');
+  function sift() {
+    for (const card of cards) {
+      for (const { el, text } of card.items) { el.hidden = !text.includes(plain(word)); el.open = Boolean(word) && !el.hidden; }
+      card.el.hidden = card.items.every((i) => i.el.hidden);
+    }
+    none.hidden = cards.some((c) => !c.el.hidden);
+  }
+  sift();
+  return h('section', { class: 'guides' }, h('h2', {}, '무엇이 궁금한가요'),
+    h('div', { class: 'finder' }, h('input', { type: 'search', 'aria-label': '안내 찾기', placeholder: '낱말로 찾기 (휴학, 장학금, 결석…)', value: word, 'data-key': 'school-word', oninput: (e) => { word = e.target.value.trim(); sift(); } })),
+    none, h('div', { class: 'shelves' }, cards.map((c) => c.el)));
+}
+
+// 이미 시작한 것은 끝나는 날, 아직인 것은 시작하는 날을 크게 보여 주고 그 차례로 늘어놓는다
+const running = ([from, to]) => Boolean(to) && from <= S.today;
+const shown = (d) => (running(d) ? d[1] : d[0]);
+const coming = () => DATES.filter(([from, to]) => (to ?? from) >= S.today).sort((a, b) => shown(a).localeCompare(shown(b)));
+function days(list) {
+  return h('ul', { class: 'almanac' }, list.map((d) => {
+    const [from, to, what] = d, now = running(d), day = shown(d), left = diffDays(S.today, day);
+    return h('li', {}, h('span', { class: `leaf${now ? ' now' : ''}`, 'aria-hidden': 'true' }, h('small', {}, `${Number(day.slice(5, 7))}월`), h('b', {}, Number(day.slice(8)))),
+      h('span', { class: 'words' }, h('strong', {}, what), h('small', {}, to ? `${longDate(from)} ~ ${longDate(to)}` : longDate(from))),
+      now ? h('span', { class: 'badge posted' }, left ? `${ddayText(left)} 마감` : '오늘 마감') : h('span', { class: 'left' }, ddayText(left)));
+  }));
+}
+// 사랑방 마당에 보이는 학사일정
+export const dayList = (count) => h('section', {}, h('h2', {}, h('a', { href: '#sarang/school' }, '다가오는 학사일정')), days(coming().slice(0, count)));
 
 export function school() {
-  const left = DATES.filter(([from, to]) => (to ?? from) >= S.today).sort((a, b) => a[0].localeCompare(b[0]));
-  const when = ([from, to]) => (from <= S.today && to ? h('span', { class: 'badge posted' }, diffDays(S.today, to) ? `${ddayText(diffDays(S.today, to))} 마감` : '오늘 마감') : h('span', {}, ddayText(diffDays(S.today, from))));
+  const left = coming();
   return {
-    title: '숭실대 학사 안내', tagline: '자주 찾는 날짜와 규칙만 모았어요',
+    title: '숭실대 학사 안내', tagline: '날짜, 규칙, 물어볼 곳을 모으고 평점도 셈해 줘요',
     body: [
       h('p', { class: 'next' }, `${CHECKED}에 학교 홈페이지에서 확인했어요. 바뀔 수 있으니 신청하기 전에 `, linkTo('https://scatch.ssu.ac.kr/공지사항/', '학교 공지'), '를 한 번 더 보세요.'),
-      h('section', { class: 'dates school' }, h('h2', {}, '다가오는 학사일정'), left.length
-        ? h('ul', {}, left.map((d) => h('li', {}, h('span', {}, d[1] ? `${longDate(d[0])} ~ ${longDate(d[1])}` : longDate(d[0])), h('strong', {}, d[2]), when(d))))
-        : h('p', { class: 'soft' }, '적어 둔 일정이 모두 지났어요'), linkTo(`${SITE}/학사일정/`, '학교 학사일정 보기')),
-      h('div', { class: 'cards wide' }, GUIDES.map(([name, path, lines]) => h('section', { class: 'card' }, h('h2', {}, name),
-        h('ul', { class: 'dots' }, lines.map((line) => h('li', {}, line))),
-        name === '성적' && h('details', {}, h('summary', {}, '등급별 평점과 점수'), h('table', { class: 'grid' },
-          h('thead', {}, h('tr', {}, ['등급', '평점', '점수'].map((t) => h('th', { scope: 'col' }, t)))),
-          h('tbody', {}, GRADES.map((row) => h('tr', {}, row.map((cell) => h('td', {}, cell))))))),
-        path ? linkTo(`${SITE}/${path}`, '학교 안내 보기') : linkTo('https://www.kosaf.go.kr', '한국장학재단')))),
+      h('nav', { class: 'chips', 'aria-label': '학교 누리집 바로 가기' }, LINKS.map(([name, link]) => linkTo(link, name))),
+      h('div', { class: 'term' },
+        h('section', { class: 'school' }, h('h2', {}, '다가오는 학사일정'), left.length ? days(allDates ? left : left.slice(0, FIRST)) : h('p', { class: 'soft' }, '적어 둔 일정이 모두 지났어요'),
+          !allDates && left.length > FIRST && btn(`나머지 ${left.length - FIRST}개 보기`, () => { allDates = true; draw(); })),
+        h('section', {}, h('h2', {}, '새로 바뀐 것'), NEWS.map(([title, about, link, big]) => h('section', { class: 'card news' }, h('p', { class: 'huge' }, big), h('h3', {}, title), h('p', {}, about), linkTo(link, '학교 공지 보기'))))),
+      calculator(), guides(),
+      h('section', {}, h('h2', {}, '어디에 물어보나요'), h('ul', { class: 'places' }, PLACES.map(([what, where, phone]) => h('li', {}, h('strong', {}, what), h('small', {}, where), h('a', { href: `tel:${phone.replaceAll('-', '')}` }, phone))))),
     ],
   };
 }

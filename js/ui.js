@@ -43,6 +43,14 @@ export function linkTo(text, label) {
   return url && h('a', { class: 'out', href: url, target: '_blank', rel: 'noopener noreferrer' }, label ?? new URL(url).hostname.replace(/^www\./, ''));
 }
 
+// 하나를 고르는 꼬리표 줄. 좁은 화면에서는 옆으로 밀린다. list: [값, 이름, 개수]
+export function chips(label, list, now, pick) {
+  const tags = list.map(([key, name, n]) => h('button', { type: 'button', 'aria-pressed': String(key === now), 'data-key': `${label}-${key}`, 'data-n': n, onclick: () => { pick(key); document.dispatchEvent(new Event('render')); } }, name));
+  const row = h('div', { class: 'chips', role: 'group', 'aria-label': label }, tags);
+  requestAnimationFrame(() => { const on = tags.find((t) => t.getAttribute('aria-pressed') === 'true'); if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2; });
+  return row;
+}
+
 // 파일 --------------------------------------------------------------------------
 
 const thumbs = new Map();

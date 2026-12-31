@@ -12,7 +12,7 @@ import { qa } from './qa.js';
 import { inquiry } from './inquiry.js';
 import { admin, applicants } from './admin.js';
 import { planner } from './planner.js';
-import { PAGES, panels } from './sarang.js';
+import { PAGES, panels, yard } from './sarang.js';
 import { ready } from './marks.js';
 import { isEvening, today } from './logic.js';
 
@@ -45,7 +45,7 @@ function screen() {
 }
 
 function guestRoom(id, tab, inner) {
-  if (!Object.hasOwn(PAGES, id ?? '')) return [hall(topbar(''), '사랑방', '누구나 보고 쓸 수 있는 방이에요', panels()), foot()];
+  if (!Object.hasOwn(PAGES, id ?? '')) return [hall(topbar(''), '사랑방', '누구나 보고 쓸 수 있는 방이에요', panels(), yard()), foot()];
   const view = PAGES[id](tab, inner);
   return page({ up: 'sarang', ...view }, view.body);
 }
