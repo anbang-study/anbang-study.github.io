@@ -50,7 +50,7 @@ const summary = (subject) => SUMMARY[subject.kind](subject);
 // 업데이트 직후 브라우저에 예전 코드가 남아 있으면 새로 생긴 과목 종류를 모를 수 있다. 그 칸만 빼고 연다
 const subjectsIn = (secret) => S.subjects.filter((s) => SUMMARY[s.kind] && Boolean(s.secret) === secret);
 
-// shade: 창호지에 비치는 그림자 (shade.svg)
+// shade: 창호지에 비치는 그림자 (안방은 rooms.svg, 사랑방은 shade.svg)
 export function lattice({ lit, cols, shade }) {
   const rest = lit.length % cols;
   return h('span', { class: 'window', 'data-cols': cols, 'data-shade': shade, 'aria-hidden': 'true' },
@@ -126,18 +126,18 @@ let month = null;
 function events(m) {
   const until = addDays(`${addMonths(m, 1)}-01`, -1);
   return [
-    ...S.exam_dates.map((d) => ({ day: d.day, text: d.label, to: find('exam').id })),
-    ...S.materials.map((d) => ({ day: d.used_on, text: `스터디: ${d.title}`, to: `${find('exam').id}/files` })),
-    ...S.talks.map((d) => ({ day: d.talk_on, text: `발표: ${d.title}`, to: `${find('paper').id}/files` })),
+    ...S.exam_dates.map((d) => ({ kind: 'exam', day: d.day, text: d.label, to: find('exam').id })),
+    ...S.materials.map((d) => ({ kind: 'talk', day: d.used_on, text: `스터디: ${d.title}`, to: `${find('exam').id}/files` })),
+    ...S.talks.map((d) => ({ kind: 'talk', day: d.talk_on, text: `발표: ${d.title}`, to: `${find('paper').id}/files` })),
     ...cycles(S.cert_periods, until).map((c) => ({ day: c.end, text: `${find('cert').name} 인증 마감`, to: find('cert').id })),
-    ...S.plans.map((p) => ({ day: p.day, text: p.title, plan: p })),
+    ...S.plans.map((p) => ({ kind: 'plan', day: p.day, text: p.title, plan: p })),
     ...[...new Set(S.tasks.map((t) => t.day))].map(tasksOn),
   ].filter((e) => e.day.startsWith(m)).sort((a, b) => a.day.localeCompare(b.day));
 }
 // 아침에 쓴 계획은 하루에 한 줄로 줄인다. 나에게만 있다
 function tasksOn(day) {
   const tasks = S.tasks.filter((t) => t.day === day);
-  return { day, tasks, text: `계획 ${tasks.filter((t) => t.done).length}/${tasks.length}`, to: `${find('daily').id}${day === S.today ? '' : '/records'}` };
+  return { kind: 'task', day, tasks, text: `계획 ${tasks.filter((t) => t.done).length}/${tasks.length}`, to: `${find('daily').id}${day === S.today ? '' : '/records'}` };
 }
 export const eventsOn = (day) => events(day.slice(0, 7)).filter((e) => e.day === day && !e.tasks);
 
@@ -179,8 +179,8 @@ function calendar() {
   const list = events(m);
   const agenda = list.filter((e) => !e.tasks || e.day === S.today); // 지난 계획까지 늘어놓으면 일정이 묻힌다
   const chip = (e) => (e.plan
-    ? h('button', { type: 'button', class: 'event', title: `${e.text}, ${nameOf(e.plan.author)}`, onclick: () => showPlan(e.plan) }, e.text)
-    : h('a', { class: 'event', href: `#s/${e.to}`, title: e.text }, e.text));
+    ? h('button', { type: 'button', class: 'event', 'data-kind': e.kind, title: `${e.text}, ${nameOf(e.plan.author)}`, onclick: () => showPlan(e.plan) }, e.text)
+    : h('a', { class: 'event', 'data-kind': e.kind, href: `#s/${e.to}`, title: e.text }, e.text));
   const number = (day) => h('button', { type: 'button', class: 'day', 'aria-label': `${longDate(day)}에 일정 추가`, onclick: () => writePlan(day) }, Number(day.slice(8)));
   const move = (n, label) => btn(label, () => { month = n ? addMonths(m, n) : null; document.dispatchEvent(new Event('render')); }, 'small', { 'data-key': `cal${n}` });
   return h('section', { class: 'calendar', 'aria-label': '달력' },
@@ -190,7 +190,7 @@ function calendar() {
     h('table', {},
       h('thead', {}, h('tr', {}, [...'월화수목금토일'].map((d) => h('th', { scope: 'col' }, d)))),
       h('tbody', {}, monthWeeks(m).map((week) => h('tr', {}, week.map((day) => day
-        ? h('td', { class: day === S.today ? 'now' : null }, number(day), list.filter((e) => e.day === day).map(chip))
+        ? h('td', { class: day === S.today ? 'now' : day < S.today ? 'past' : null }, number(day), list.filter((e) => e.day === day).map(chip))
         : h('td')))))),
     h('ul', { class: 'agenda' }, agenda.length
       ? agenda.map((e) => h('li', {}, h('span', {}, longDate(e.day)), chip(e)))
@@ -214,7 +214,7 @@ export const door = (name, path, look, inside, note) => h('a', { class: 'panel',
 // 이번 달에 기록한 날마다 창에 불이 켜진 문
 function litDoor(name, path, inside, days, whose = '') {
   const lit = daysOfMonth(days);
-  return door(name, path, lattice({ lit, cols: 4 }), inside, `이번 달 ${whose}기록 ${lit.filter(Boolean).length}일`);
+  return door(name, path, lattice({ lit, cols: 4, shade: path }), inside, `이번 달 ${whose}기록 ${lit.filter(Boolean).length}일`);
 }
 function doors() {
   const [member, owner] = [canWrite(), S.me.is_owner];
@@ -222,9 +222,9 @@ function doors() {
   const own = names(true);
   return [
     member ? litDoor('건넌방', 'geonneon', [...names(false), 'Q&A'].join(', '), studyDays(), '내 ') : door('건넌방', 'geonneon', shut(), '스터디 방, 멤버만 들어가요'),
-    door('사랑방', 'sarang', lattice({ lit: Array(24).fill(true), cols: 4 }), '문제 풀이, 학사 안내, 대회 일정', '누구나 쓰는 방'),
+    door('사랑방', 'sarang', lattice({ lit: Array(24).fill(true), cols: 4, shade: 'sarang' }), '문제 풀이, 학사 안내, 대회 일정', '누구나 쓰는 방'),
     own.length ? litDoor('골방', 'gol', own.join(', '), subjectsIn(true).flatMap((s) => summary(s).last)) : door('골방', 'gol', shut(), '잠겨 있어요'),
-    door('행랑방', 'haengrang', lattice({ lit: Array(24).fill(true), cols: 4 }), owner ? '문의, 가입 신청, 관리' : member ? '문의' : '로그인, 가입 신청'), // 손님을 맞는 방이라 늘 불을 켜 둔다
+    door('행랑방', 'haengrang', lattice({ lit: Array(24).fill(true), cols: 4, shade: 'haengrang' }), owner ? '문의, 가입 신청, 관리' : member ? '문의' : '로그인, 가입 신청'), // 손님을 맞는 방이라 늘 불을 켜 둔다
   ];
 }
 function exams() {
@@ -232,7 +232,7 @@ function exams() {
   return h('section', { class: 'dates' }, h('h2', {}, '시험 일정'), list.length ? dateList(list) : h('p', { class: 'empty' }, '남은 일정이 없어요'));
 }
 
-export const home = (top) => h('main', { class: 'home' },
+export const home = (top) => h('main', { class: 'home first' },
   h('div', { class: 'sky' }, top, todayBar(), house('방', doors())),
   h('div', { class: 'yard' }, canWrite() ? [note(), calendar()] : exams()));
 
