@@ -32,7 +32,7 @@ function progress() {
     h('ul', { class: 'bars' }, S.members.map((p) => {
       const n = S.units.filter((u) => checked(u, p)).length;
       return h('li', {}, h('strong', {}, p.name), h('progress', { max: S.units.length || 1, value: n, 'aria-label': `${p.name} 진도` }), h('span', {}, `${n}/${S.units.length}`));
-    })));
+    })), h('div', { class: 'actions' }, h('a', { class: 'btn', href: '#sarang/quiz/linux/exam' }, '모의고사 보기'), h('a', { class: 'btn', href: '#sarang/quiz/linux' }, '문제 풀기')));
   const dates = h('section', {}, h('h2', {}, '다가오는 일정'), next
     ? h('div', { class: 'dates' }, h('p', { class: 'count' }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)),
       dateList(coming))

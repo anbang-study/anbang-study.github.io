@@ -1,0 +1,2547 @@
+@단답형: 명령어
+#101 사용자 kim의 비밀번호를 다음 로그인 때 꼭 바꾸게 하는 chage 명령을 쓰시오.
+= chage -d 0 kim
+= passwd -e kim
+> chage -d 0은 마지막으로 바꾼 날을 0으로 만들어 곧바로 만료되게 한다.
+#102 사용자 kim을 원래의 보조 그룹은 그대로 두고 wheel 그룹에도 넣는 usermod 명령을 쓰시오.
+= usermod -aG wheel kim
+= usermod -a -G wheel kim
+= usermod -G wheel -a kim
+> -a를 빼면 보조 그룹이 wheel 하나로 바뀐다.
+#103 /data 디렉터리와 그 아래의 소유자를 kim, 그룹을 dev로 모두 바꾸는 명령을 쓰시오.
+= chown -R kim:dev /data
+= chown -R kim.dev /data
+> -R은 아래의 파일까지 모두 바꾼다.
+#104 /share 디렉터리에서 새로 만든 파일이 디렉터리의 그룹을 따르게 하는 chmod 명령을 기호로 쓰시오.
+= chmod g+s /share
+> 8진수로는 앞에 2를 붙인 2775 같은 값을 쓴다.
+#105 httpd 서비스를 지금 시작하고 부팅할 때도 시작하게 하는 명령을 한 줄로 쓰시오.
+= systemctl enable --now httpd
+= systemctl enable --now httpd.service
+= systemctl --now enable httpd
+> enable은 부팅할 때, --now는 지금 바로 시작하게 한다.
+#106 기본 부팅 타깃을 텍스트 로그인 화면으로 바꾸는 명령을 쓰시오.
+= systemctl set-default multi-user.target
+= systemctl set-default multi-user
+> 지금 바로 바꾸려면 systemctl isolate multi-user.target을 쓴다.
+#107 유닛 파일을 고친 뒤 systemd가 다시 읽게 하는 명령을 쓰시오.
+= systemctl daemon-reload
+> 그다음 서비스를 restart해야 새 설정으로 실행된다.
+#108 /etc/ssh/sshd_config 파일이 어느 패키지에 들어 있는지 찾는 rpm 명령을 쓰시오.
+= rpm -qf /etc/ssh/sshd_config
+> -qf는 파일로 패키지를 찾고, -ql은 패키지로 파일 목록을 본다.
+#109 모든 로그를 TCP로 192.168.0.10의 로그 서버에 보내는 rsyslog 설정을 한 줄로 쓰시오.
+= *.* @@192.168.0.10
+= *.* @@192.168.0.10:514
+> @가 하나면 UDP, 둘이면 TCP다.
+#110 PID가 1234인 프로세스의 NI 값을 -10으로 바꾸는 명령을 쓰시오.
+= renice -n -10 1234
+= renice -n -10 -p 1234
+= renice -10 1234
+= renice -10 -p 1234
+> 이미 실행 중인 프로세스에는 renice를 쓴다. 값을 낮추는 것은 root만 할 수 있다.
+#111 /etc/exports를 고친 뒤 서비스를 다시 시작하지 않고 모두 반영하는 명령을 쓰시오.
+= exportfs -ra
+= exportfs -ar
+= exportfs -r
+= exportfs -a -r
+> -r은 다시 내보내기, -a는 모두를 뜻한다.
+#112 firewalld에서 https 서비스를 재부팅 뒤에도 허용하게 더하는 명령을 쓰시오.
+= firewall-cmd --permanent --add-service=https
+= firewall-cmd --add-service=https --permanent
+> 지금도 적용하려면 firewall-cmd --reload를 실행한다.
+#113 매주 일요일 새벽 3시 30분에 /root/bin/backup.sh를 실행하는 crontab 한 줄을 쓰시오.
+= 30 3 * * 0 /root/bin/backup.sh
+= 30 3 * * 7 /root/bin/backup.sh
+= 30 3 * * sun /root/bin/backup.sh
+= 30 3 * * Sun /root/bin/backup.sh
+> 분, 시, 일, 월, 요일 순서다. 일요일은 0이나 7이다.
+#114 sendmail에서 /etc/mail/access를 고친 뒤 DB 파일을 만드는 명령을 쓰시오.
+= makemap hash /etc/mail/access < /etc/mail/access
+= makemap hash /etc/mail/access.db < /etc/mail/access
+> 결과로 /etc/mail/access.db가 만들어진다.
+#115 존 파일 /var/named/example.com.zone의 문법을 검사하는 명령을 쓰시오. 존 이름은 example.com이다.
+= named-checkzone example.com /var/named/example.com.zone
+> named.conf는 named-checkconf로 검사한다.
+#116 시스템 계정이고 로그인할 수 없는(/sbin/nologin) 사용자 svc를 만드는 useradd 명령을 쓰시오.
+= useradd -r -s /sbin/nologin svc
+= useradd -s /sbin/nologin -r svc
+> -r은 시스템 계정, -s는 로그인 셸을 정한다.
+#117 사용자 kim의 계정 만료일을 2027년 12월 31일로 정하는 chage 명령을 쓰시오.
+= chage -E 2027-12-31 kim
+> usermod -e 2027-12-31 kim으로도 할 수 있다.
+#118 그룹 dev에서 사용자 kim을 빼는 gpasswd 명령을 쓰시오.
+= gpasswd -d kim dev
+> 사용자를 먼저, 그룹을 뒤에 쓴다. 더할 때는 -a다.
+#119 /home 아래에서 소유자가 kim인 파일을 모두 찾는 find 명령을 쓰시오.
+= find /home -user kim
+= find /home -user kim -print
+> 주인 없는 파일을 찾을 때는 -nouser를 쓴다.
+#120 시스템 전체에서 Set-UID가 설정된 일반 파일을 찾는 find 명령을 쓰시오.
+= find / -type f -perm -4000
+= find / -perm -4000 -type f
+= find / -type f -perm -u+s
+= find / -perm -u+s -type f
+> -perm -4000은 다른 권한과 상관없이 Set-UID 비트가 켜진 파일을 찾는다.
+#121 파일 report.txt에 사용자 park이 읽고 쓸 수 있게 ACL을 주는 setfacl 명령을 쓰시오.
+= setfacl -m u:park:rw report.txt
+= setfacl -m user:park:rw report.txt
+= setfacl -m u:park:rw- report.txt
+> 확인은 getfacl, 특정 항목 지우기는 -x, 모두 지우기는 -b다.
+#122 /dev/sdb2를 스왑 영역으로 만드는 명령을 쓰시오.
+= mkswap /dev/sdb2
+> 만든 다음 swapon /dev/sdb2로 켠다.
+#123 마운트된 / 파일 시스템을 풀지 않고 읽기와 쓰기가 가능하게 다시 마운트하는 명령을 쓰시오.
+= mount -o remount,rw /
+= mount -o rw,remount /
+> 응급 복구 화면에서 루트가 읽기 전용으로 마운트되었을 때 쓴다.
+#124 이름이 httpd인 프로세스에 모두 SIGHUP을 보내는 killall 명령을 쓰시오.
+= killall -HUP httpd
+= killall -1 httpd
+= killall -SIGHUP httpd
+= killall -s HUP httpd
+> pkill -HUP httpd로도 할 수 있다.
+#125 사용자 kim의 crontab 내용을 root가 확인하는 명령을 쓰시오.
+= crontab -u kim -l
+= crontab -l -u kim
+> -e는 고치기, -r은 지우기다.
+#126 예약된 at 작업 가운데 5번을 지우는 명령을 쓰시오.
+= atrm 5
+= at -d 5
+= at -r 5
+> 번호는 atq나 at -l로 확인한다.
+#127 httpd 패키지가 설치한 파일의 목록을 보는 rpm 명령을 쓰시오.
+= rpm -ql httpd
+> 설정 파일만 보려면 rpm -qc를 쓴다.
+#128 rpm 패키지 php를 의존성을 무시하고 지우는 명령을 쓰시오.
+= rpm -e --nodeps php
+= rpm --nodeps -e php
+> 다른 프로그램이 멈출 수 있으므로 꼭 필요할 때만 쓴다.
+#129 dnf로 /usr/sbin/ifconfig 파일이 들어 있는 패키지를 찾는 명령을 쓰시오.
+= dnf provides /usr/sbin/ifconfig
+= dnf whatprovides /usr/sbin/ifconfig
+> net-tools 패키지에 들어 있다.
+#130 /usr/local/lib을 /etc/ld.so.conf에 더한 뒤 공유 라이브러리 정보를 새로 만드는 명령을 쓰시오.
+= ldconfig
+= /sbin/ldconfig
+> /etc/ld.so.cache를 새로 만든다.
+#131 의존성을 풀어 가며 커널 모듈 e1000e를 메모리에서 내리는 명령을 쓰시오.
+= modprobe -r e1000e
+> rmmod는 다른 모듈이 쓰고 있으면 내리지 못하고, 딸린 모듈도 내려 주지 않는다.
+#132 모듈의 의존성을 다시 조사해 modules.dep를 만드는 명령을 쓰시오.
+= depmod
+= depmod -a
+> modprobe는 이 파일을 보고 함께 올릴 모듈을 찾는다.
+#133 이번 부팅 뒤에 쌓인 sshd 서비스의 저널만 보는 journalctl 명령을 쓰시오.
+= journalctl -b -u sshd
+= journalctl -u sshd -b
+= journalctl -b -u sshd.service
+= journalctl -u sshd.service -b
+> -b는 이번 부팅, -u는 유닛을 정한다. 이전 부팅은 -b -1이다.
+#134 실패한 로그인 기록을 /var/log/btmp에서 읽어 보여 주는 명령을 쓰시오.
+= lastb
+= last -f /var/log/btmp
+> 성공한 로그인 기록은 last로 본다.
+#135 파일 /etc/resolv.conf를 고치거나 지우지 못하게 속성을 주는 명령을 쓰시오.
+= chattr +i /etc/resolv.conf
+> 풀 때는 chattr -i, 확인은 lsattr이다. root도 속성을 풀기 전에는 고칠 수 없다.
+#136 SELinux 불리언 httpd_enable_homedirs를 재부팅 뒤에도 유지되게 켜는 명령을 쓰시오.
+= setsebool -P httpd_enable_homedirs on
+= setsebool -P httpd_enable_homedirs 1
+= setsebool -P httpd_enable_homedirs=on
+= setsebool -P httpd_enable_homedirs=1
+> -P를 빼면 재부팅할 때 원래 값으로 돌아간다.
+#137 디스크 /dev/sda의 MBR 512바이트를 /root/mbr.bak 파일로 백업하는 dd 명령을 쓰시오.
+= dd if=/dev/sda of=/root/mbr.bak bs=512 count=1
+> 복구할 때는 if와 of를 바꾼다. 파티션 표를 건드리지 않으려면 bs=446으로 부트 코드만 되돌린다.
+#138 원본에서 지운 파일은 대상에서도 지우면서 /data/를 /backup/에 똑같이 맞추는 rsync 명령을 쓰시오.
+= rsync -a --delete /data/ /backup/
+= rsync -av --delete /data/ /backup/
+= rsync --delete -a /data/ /backup/
+= rsync --delete -av /data/ /backup/
+> 원본 끝에 /가 있어야 디렉터리의 내용만 맞춘다. 먼저 -n을 붙여 무엇이 지워질지 확인하면 안전하다.
+#139 192.168.0.10 서버가 NFS로 공유한 목록을 확인하는 명령을 쓰시오.
+= showmount -e 192.168.0.10
+> 마운트는 mount -t nfs 192.168.0.10:/공유경로 /마운트할곳으로 한다.
+#140 삼바 사용자 kim을 새로 더하면서 비밀번호를 정하는 명령을 쓰시오.
+= smbpasswd -a kim
+= pdbedit -a kim
+= pdbedit -a -u kim
+> 같은 이름의 리눅스 계정이 먼저 있어야 한다.
+#141 /etc/httpd/.htpasswd 파일을 새로 만들면서 웹 사용자 kim을 더하는 명령을 쓰시오.
+= htpasswd -c /etc/httpd/.htpasswd kim
+> -c는 파일을 새로 만든다. 두 번째 사용자부터는 -c를 빼야 앞사람이 지워지지 않는다.
+#142 firewalld에서 TCP 8080번 포트를 재부팅 뒤에도 허용하게 더하는 명령을 쓰시오.
+= firewall-cmd --permanent --add-port=8080/tcp
+= firewall-cmd --add-port=8080/tcp --permanent
+> 바로 적용하려면 이어서 firewall-cmd --reload를 실행한다.
+#143 libvirt로 관리하는 모든 가상 머신을 꺼진 것까지 보여 주는 명령을 쓰시오.
+= virsh list --all
+> --all이 없으면 실행 중인 것만 나온다.
+#144 사용자 kim의 로그인 셸을 /bin/zsh로 바꾸는 usermod 명령을 쓰시오.
+= usermod -s /bin/zsh kim
+> 고를 수 있는 셸은 /etc/shells에 있다. 사용자가 스스로 바꿀 때는 chsh를 쓴다.
+#145 사용자 kim의 비밀번호를 잠그는 passwd 명령을 쓰시오.
+= passwd -l kim
+> 푸는 것은 -u다. usermod -L kim으로도 잠글 수 있다.
+#146 사용자 kim을 홈 디렉터리와 메일함까지 함께 지우는 명령을 쓰시오.
+= userdel -r kim
+> 다른 곳에 있는 kim의 파일은 남으므로 find / -nouser로 찾는다.
+#147 현재 디렉터리 아래에서 이름이 .log로 끝나는 파일을 모두 지우는 명령을 find의 -delete로 쓰시오.
+= find . -name "*.log" -delete
+= find . -name '*.log' -delete
+= find . -type f -name "*.log" -delete
+= find . -type f -name '*.log' -delete
+= find -name "*.log" -delete
+> 먼저 -delete 없이 실행해 무엇이 지워질지 확인한다. *는 셸이 먼저 풀지 않게 따옴표로 감싼다.
+#148 /var 아래에서 크기가 100MB보다 큰 파일을 찾는 find 명령을 쓰시오.
+= find /var -size +100M
+= find /var -type f -size +100M
+> +는 크다, -는 작다는 뜻이다. k, M, G를 단위로 쓸 수 있다.
+#149 /etc 아래에서 최근 하루(24시간) 안에 내용이 바뀐 파일을 찾는 find 명령을 쓰시오.
+= find /etc -mtime -1
+= find /etc -type f -mtime -1
+= find /etc -mtime 0
+= find /etc -type f -mtime 0
+> -mtime은 내용이 바뀐 날, -atime은 읽은 날, -ctime은 권한 등이 바뀐 날이다.
+#150 디렉터리 /var/log가 쓰는 전체 용량을 사람이 읽기 쉬운 단위로 한 줄만 보여 주는 명령을 쓰시오.
+= du -sh /var/log
+= du -hs /var/log
+= du -s -h /var/log
+= du -h -s /var/log
+> -s는 합계만, -h는 K, M, G 단위로 보여 준다. 파일 시스템 전체의 남은 공간은 df -h로 본다.
+#151 /dev/sdb1을 XFS 파일 시스템으로 만드는 명령을 쓰시오.
+= mkfs.xfs /dev/sdb1
+= mkfs -t xfs /dev/sdb1
+> 이미 다른 파일 시스템이 있으면 -f를 붙여야 한다. 만들면 안의 내용은 모두 사라진다.
+#152 파일 a.txt를 가리키는 심볼릭 링크 b.txt를 만드는 명령을 쓰시오.
+= ln -s a.txt b.txt
+> -s가 없으면 하드 링크가 된다. 원본, 링크 이름 순서로 적는다.
+#153 TCP로 듣고 있는 포트와 프로세스를 숫자로 보여 주는 ss 명령을 옵션 네 글자로 쓰시오.
+= ss -tnlp
+= ss -tlnp
+= ss -ltnp
+= ss -lntp
+= ss -nltp
+= ss -ntlp
+> t는 TCP, l은 듣는 것만, n은 숫자, p는 프로세스다. UDP는 u를 쓴다.
+#154 오늘 밤 11시에 한 번 실행할 작업을 예약하려고 한다. 시각을 정해 여는 at 명령을 쓰시오.
+= at 23:00
+= at 11pm
+= at 11PM
+> 실행한 다음 명령을 적고 Ctrl+D로 끝낸다. 파일로 넣으려면 at -f /root/a.sh 23:00으로 쓴다.
+#155 부팅할 때 기본으로 쓰는 systemd 타깃을 확인하는 명령을 쓰시오.
+= systemctl get-default
+> 바꿀 때는 set-default, 지금 바로 옮길 때는 isolate를 쓴다.
+#156 다른 유닛이 불러도 httpd가 절대 시작되지 않게 막는 명령을 쓰시오.
+= systemctl mask httpd
+= systemctl mask httpd.service
+> 유닛 파일을 /dev/null로 잇는다. 풀 때는 unmask다.
+#157 Set-UID가 설정된 채로 소유자만 모두 할 수 있고 나머지는 읽기와 실행만 되게 run 파일의 권한을 주는 chmod 명령을 숫자로 쓰시오.
+= chmod 4755 run
+> 맨 앞의 4는 Set-UID, 2는 Set-GID, 1은 스티키 비트다.
+#158 디렉터리 /share에 스티키 비트를 더하는 chmod 명령을 기호로 쓰시오.
+= chmod +t /share
+= chmod o+t /share
+> /tmp처럼 누구나 쓸 수 있지만 자기 파일만 지울 수 있게 한다. 숫자로는 chmod 1777 /share다.
+#159 설치된 rpm 패키지 httpd의 파일이 바뀌었는지 검사하는 명령을 쓰시오.
+= rpm -V httpd
+= rpm --verify httpd
+> 아무것도 나오지 않으면 바뀐 것이 없다는 뜻이다. 모두 검사하려면 rpm -Va를 쓴다.
+#160 tool-1.0.rpm을 진행 막대와 자세한 내용을 보여 주며 새 버전으로 올리는(없으면 설치하는) rpm 명령을 쓰시오.
+= rpm -Uvh tool-1.0.rpm
+> 이미 설치된 것만 올리려면 -F를 쓴다.
+#161 데비안 계열에서 nginx 패키지를 설정 파일까지 지우는 apt 명령을 쓰시오.
+= apt purge nginx
+= apt-get purge nginx
+= apt remove --purge nginx
+= apt-get remove --purge nginx
+> remove는 설정 파일을 남긴다.
+#162 커널이 보낸 메시지를 사람이 읽기 쉬운 시각으로 보여 주는 dmesg 명령을 쓰시오.
+= dmesg -T
+= dmesg --ctime
+> 장치를 연결했을 때 제대로 인식했는지 볼 때 쓴다.
+#163 2초 간격으로 다섯 번 가상 메모리와 CPU 상태를 보여 주는 명령을 쓰시오.
+= vmstat 2 5
+> 첫 줄은 부팅한 뒤의 평균이다. si와 so가 계속 크면 메모리가 모자란 것이다.
+#164 마운트된 /data를 쓰고 있는 프로세스를 찾는 fuser 명령을 사용자와 함께 자세히 보이게 쓰시오.
+= fuser -mv /data
+= fuser -vm /data
+= fuser -m -v /data
+= fuser -v -m /data
+> "target is busy"가 나와 마운트가 풀리지 않을 때 쓴다. -k를 더하면 그 프로세스를 끝낸다.
+#165 SELinux를 재부팅하기 전까지 permissive로 바꾸는 명령을 쓰시오.
+= setenforce 0
+= setenforce permissive
+= setenforce Permissive
+> 다시 강제로 막게 하려면 setenforce 1이다. 재부팅 뒤에도 유지하려면 /etc/selinux/config를 고친다.
+#166 /var/www/html 아래의 SELinux 문맥을 하위까지 기본값으로 되돌리는 명령을 쓰시오.
+= restorecon -R /var/www/html
+= restorecon -Rv /var/www/html
+= restorecon -vR /var/www/html
+= restorecon -r /var/www/html
+= restorecon -rv /var/www/html
+> 다른 곳에서 mv로 옮긴 파일은 옛 문맥을 그대로 가지고 있어 웹 서버가 읽지 못할 수 있다.
+#167 example.com의 MX 레코드를 8.8.8.8에 물어보는 dig 명령을 쓰시오.
+= dig @8.8.8.8 example.com MX
+= dig @8.8.8.8 MX example.com
+= dig example.com MX @8.8.8.8
+= dig MX example.com @8.8.8.8
+= dig @8.8.8.8 -t MX example.com
+> @ 뒤에 물어볼 네임 서버를 적는다. 답만 짧게 보려면 +short를 붙인다.
+#168 원격 서버 192.168.0.10에 kim으로 접속해 2222번 포트로 SSH 연결을 하는 명령을 쓰시오.
+= ssh -p 2222 kim@192.168.0.10
+= ssh kim@192.168.0.10 -p 2222
+= ssh -p2222 kim@192.168.0.10
+= ssh -l kim -p 2222 192.168.0.10
+> scp와 sftp에서는 대문자 -P로 포트를 정한다.
+#169 사용자 kim의 로그인 이름을 lee로 바꾸는 usermod 명령을 쓰시오.
+= usermod -l lee kim
+> 새 이름을 먼저 쓴다. 홈 디렉터리의 이름까지 바꾸려면 -d /home/lee -m을 함께 쓴다.
+#170 사용자 kim의 주 그룹을 dev로 바꾸는 usermod 명령을 쓰시오.
+= usermod -g dev kim
+> 소문자 -g는 주 그룹, 대문자 -G는 보조 그룹이다.
+#171 UID를 1500으로 정해 사용자 park을 만드는 명령을 쓰시오.
+= useradd -u 1500 park
+> 이미 쓰는 번호면 만들 수 없다. 같은 번호를 허용하려면 -o를 더한다.
+#172 그룹 dev의 이름을 devops로 바꾸는 명령을 쓰시오.
+= groupmod -n devops dev
+> 새 이름을 먼저 쓴다. GID를 바꾸려면 -g를 쓴다.
+#173 사용자 kim의 비밀번호와 계정이 언제 끝나는지 모두 보여 주는 chage 명령을 쓰시오.
+= chage -l kim
+> 마지막으로 바꾼 날, 최소와 최대 날 수, 경고 날 수, 계정 만료일이 나온다.
+#174 파일 a.txt에 걸린 ACL을 모두 지우는 명령을 쓰시오.
+= setfacl -b a.txt
+> 한 항목만 지우려면 setfacl -x u:kim a.txt처럼 쓴다.
+#175 파일 a.txt에 덧붙이기만 할 수 있게 속성을 주는 명령을 쓰시오.
+= chattr +a a.txt
+> 로그 파일을 지우거나 고치지 못하게 할 때 쓴다. 확인은 lsattr로 한다.
+#176 /etc/fstab에 적힌 파일 시스템을 모두 마운트하는 명령을 쓰시오.
+= mount -a
+> noauto로 적은 것은 빠진다. fstab을 고친 다음 재부팅하기 전에 틀린 곳이 없는지 확인할 때 좋다.
+#177 /mnt/usb를 쓰는 프로그램이 있어도 일단 떼어 내고 나중에 정리하게 하는 umount 명령을 쓰시오.
+= umount -l /mnt/usb
+> lazy라는 뜻이다. 쓰고 있는 프로세스는 fuser나 lsof로 찾는다.
+#178 켜져 있는 모든 스왑을 한꺼번에 끄는 명령을 쓰시오.
+= swapoff -a
+> /etc/fstab에 적힌 스왑을 다시 켜려면 swapon -a를 쓴다.
+#179 마운트된 파일 시스템의 남은 아이노드 수를 보는 명령을 쓰시오.
+= df -i
+> 용량이 남아 있어도 아이노드가 없으면 새 파일을 만들 수 없다.
+#180 kim이 실행한 모든 프로세스를 강제로 끝내는 pkill 명령을 신호 번호로 쓰시오.
+= pkill -9 -u kim
+= pkill -u kim -9
+> 정상으로 끝낼 기회를 주려면 먼저 번호 없이(SIGTERM) 보낸다.
+#181 이름에 sshd가 들어간 프로세스의 PID만 보여 주는 명령을 쓰시오.
+= pgrep sshd
+> 이름까지 함께 보려면 pgrep -l sshd를 쓴다.
+#182 백그라운드 작업 가운데 2번을 포그라운드로 가져오는 명령을 쓰시오.
+= fg %2
+= fg 2
+> 작업 번호는 jobs로 본다. 멈춘 작업을 백그라운드에서 계속하게 하려면 bg %2를 쓴다.
+#183 ./long.sh를 로그아웃해도 계속 실행되게 백그라운드로 실행하는 명령을 쓰시오.
+= nohup ./long.sh &
+> 화면에 나올 내용은 nohup.out 파일에 쌓인다.
+#184 journald가 쌓은 저널 가운데 오래된 것을 지워 500MB만 남기는 명령을 쓰시오.
+= journalctl --vacuum-size=500M
+> 기간으로 지우려면 --vacuum-time=30d처럼 쓴다.
+#185 /var/log/wtmp를 읽어 시스템이 재부팅된 기록만 보여 주는 last 명령을 쓰시오.
+= last reboot
+> 로그인 기록은 last, 실패한 기록은 lastb, 사용자마다 마지막 기록은 lastlog로 본다.
+#186 인터페이스 ens160에 주소 192.168.0.20/24를 잠시 더하는 ip 명령을 쓰시오.
+= ip addr add 192.168.0.20/24 dev ens160
+= ip address add 192.168.0.20/24 dev ens160
+= ip a add 192.168.0.20/24 dev ens160
+> 재부팅하면 사라진다. 계속 쓰려면 nmcli로 연결 설정을 바꾼다.
+#187 기본 게이트웨이를 192.168.0.1로 잠시 정하는 ip 명령을 쓰시오.
+= ip route add default via 192.168.0.1
+= ip r add default via 192.168.0.1
+> 이미 있는 기본 경로를 바꾸려면 add 대신 replace를 쓴다.
+#188 호스트 이름을 web01로 재부팅 뒤에도 바뀌게 정하는 명령을 쓰시오.
+= hostnamectl set-hostname web01
+= hostnamectl hostname web01
+> /etc/hostname에 저장된다. hostname web01은 재부팅하면 사라진다.
+#189 시간대를 Asia/Seoul로 바꾸는 명령을 쓰시오.
+= timedatectl set-timezone Asia/Seoul
+> /etc/localtime이 가리키는 파일이 바뀐다. 쓸 수 있는 이름은 timedatectl list-timezones로 본다.
+#190 a.log에서 "error"가 들어 있는 줄을 대소문자를 가리지 않고 줄 번호와 함께 찾는 grep 명령을 쓰시오.
+= grep -in error a.log
+= grep -ni error a.log
+= grep -i -n error a.log
+= grep -n -i error a.log
+= grep -in "error" a.log
+= grep -ni "error" a.log
+> -i는 대소문자를 가리지 않고, -n은 줄 번호를 붙인다. -v는 그 말이 없는 줄을 찾는다.
+#191 /etc/passwd에서 첫째 칸(사용자 이름)만 뽑는 cut 명령을 쓰시오.
+= cut -d: -f1 /etc/passwd
+= cut -d ':' -f 1 /etc/passwd
+= cut -d ':' -f1 /etc/passwd
+= cut -d':' -f1 /etc/passwd
+= cut -f1 -d: /etc/passwd
+> -d는 나누는 글자, -f는 칸 번호다. awk -F: '{print $1}'로도 된다.
+#192 파일 a.txt의 줄 수만 보여 주는 명령을 쓰시오.
+= wc -l a.txt
+> -w는 단어 수, -c는 바이트 수다.
+#193 로그 파일 /var/log/messages의 마지막 20줄을 보여 주는 명령을 쓰시오.
+= tail -n 20 /var/log/messages
+= tail -20 /var/log/messages
+= tail -n20 /var/log/messages
+> 새로 쌓이는 내용을 계속 보려면 -f를 더한다.
+#194 백업용으로 권한과 시각을 그대로 두고 디렉터리 /etc를 /backup에 복사하는 cp 명령을 쓰시오.
+= cp -a /etc /backup
+= cp -a /etc /backup/
+= cp -rp /etc /backup
+= cp -pr /etc /backup
+> -a는 링크와 권한, 시각을 그대로 두고 하위까지 복사한다.
+#195 스크립트 a.sh에 모든 사용자의 실행 권한을 더하는 chmod 명령을 기호로 쓰시오.
+= chmod +x a.sh
+= chmod a+x a.sh
+> 소유자에게만 주려면 u+x로 적는다.
+#196 디스크 /dev/sdb의 파티션 목록을 보는 fdisk 명령을 쓰시오.
+= fdisk -l /dev/sdb
+> 바꾸지 않고 보기만 한다. 장치 이름을 빼면 모든 디스크를 보여 준다.
+#197 볼륨 그룹 datavg에서 논리 볼륨 oldlv를 지우는 명령을 쓰시오.
+= lvremove /dev/datavg/oldlv
+= lvremove datavg/oldlv
+> 먼저 마운트를 풀고 /etc/fstab에서도 지운다. 안의 자료는 되살릴 수 없다.
+#198 httpd 서비스가 부팅할 때 시작되지 않게 하면서 지금도 멈추는 명령을 한 번에 쓰시오.
+= systemctl disable --now httpd
+= systemctl disable --now httpd.service
+> 아예 시작할 수 없게 하려면 mask를 쓴다.
+#199 시스템을 지금 바로 다시 시작하는 shutdown 명령을 쓰시오.
+= shutdown -r now
+> 끄려면 -h now를 쓴다. systemctl reboot도 같은 일을 한다.
+#200 정규 표현식으로 /etc/ssh/sshd_config에서 #으로 시작하는 줄을 뺀 나머지를 보는 grep 명령을 쓰시오.
+= grep -v ^# /etc/ssh/sshd_config
+= grep -v "^#" /etc/ssh/sshd_config
+= grep -v '^#' /etc/ssh/sshd_config
+> 빈 줄까지 빼려면 grep -Ev '^(#|$)'를 쓴다.
+#10201 파일 a.txt에서 모든 old를 new로 바꾸어 파일에 바로 저장하는 sed 명령을 쓰시오.
+= sed -i 's/old/new/g' a.txt
+= sed -i s/old/new/g a.txt
+= sed -i "s/old/new/g" a.txt
+> g를 빼면 줄마다 처음 하나만 바뀐다. -i.bak으로 하면 원본을 남긴다.
+#10202 이름이 .conf로 끝나는 파일을 /etc 아래에서 찾는 find 명령을 쓰시오.
+= find /etc -name "*.conf"
+= find /etc -name '*.conf'
+= find /etc -name \*.conf
+> 별표를 따옴표로 감싸야 셸이 먼저 풀지 않는다.
+#10203 심볼릭 링크 /usr/bin/java가 마지막에 가리키는 실제 경로를 보여 주는 readlink 명령을 쓰시오.
+= readlink -f /usr/bin/java
+> 링크가 여러 번 이어져도 끝까지 따라간다. realpath도 같은 일을 한다.
+#10204 명령 ls의 실행 파일이 있는 경로를 PATH에서 찾아 보여 주는 명령을 쓰시오.
+= which ls
+= command -v ls
+= type -p ls
+> whereis는 설명서와 소스의 위치까지 보여 준다.
+#10205 환경 변수 LANG의 값을 ko_KR.UTF-8로 정하면서 자식 프로세스에도 넘기는 명령을 쓰시오.
+= export LANG=ko_KR.UTF-8
+> 시스템 전체의 값은 localectl set-locale로 바꾼다.
+#10206 /dev/sdc1의 ext4 파일 시스템을 검사하고 고치면서 모든 물음에 예라고 답하는 fsck 명령을 쓰시오.
+= fsck -y /dev/sdc1
+= fsck.ext4 -y /dev/sdc1
+= e2fsck -y /dev/sdc1
+> 마운트를 푼 상태에서 실행해야 한다.
+#10207 서버 192.168.0.10의 443번 포트가 열려 있는지 TCP로 확인하는 nc 명령을 -zv 옵션으로 쓰시오.
+= nc -zv 192.168.0.10 443
+> -z는 자료를 보내지 않고 연결만 확인하기, -v는 결과를 자세히 보기다.
+#10208 잠긴 사용자 kim의 비밀번호 잠금을 푸는 passwd 명령을 쓰시오.
+= passwd -u kim
+> 잠글 때는 -l(usermod는 -L)을 쓴다. 상태는 passwd -S kim으로 본다.
+#10209 사용자 kim의 홈 디렉터리를 /data/kim으로 바꾸면서 원래 있던 파일도 옮기는 usermod 명령을 쓰시오.
+= usermod -d /data/kim -m kim
+= usermod -m -d /data/kim kim
+= usermod -md /data/kim kim
+> -m이 없으면 /etc/passwd의 경로만 바뀌고 파일은 그대로 남는다.
+#10210 사용자 kim의 비밀번호를 최대 60일까지만 쓰게 하는 chage 명령을 쓰시오.
+= chage -M 60 kim
+> passwd -x 60 kim도 같은 일을 한다. 최소 날 수는 소문자 -m이다.
+#10211 비밀번호가 끝나기 7일 전부터 kim에게 알리게 하는 chage 명령을 쓰시오.
+= chage -W 7 kim
+> passwd -w 7 kim과 같다.
+#10212 그룹 dev를 지우는 명령을 쓰시오.
+= groupdel dev
+> 어떤 사용자의 기본 그룹이면 지워지지 않는다.
+#10213 사용자 lee를 그룹 dev의 관리자로 정하는 gpasswd 명령을 쓰시오.
+= gpasswd -A lee dev
+> 그룹 관리자는 gpasswd -a와 -d로 구성원을 넣고 뺄 수 있다.
+#10214 사용자 kim으로 바꾸면서 kim이 새로 로그인한 것과 같은 환경을 쓰는 su 명령을 쓰시오.
+= su - kim
+= su -l kim
+= su --login kim
+> -를 빼면 원래 사용자의 PATH와 작업 디렉터리가 남는다.
+#10215 파일 report.txt에서 사용자 park의 ACL 항목만 지우는 setfacl 명령을 쓰시오.
+= setfacl -x u:park report.txt
+= setfacl -x user:park report.txt
+> -x는 고른 항목만, -b는 ACL을 모두 지운다.
+#10216 파일 report.txt에 설정된 ACL을 보는 명령을 쓰시오.
+= getfacl report.txt
+> ls -l의 권한 끝에 +가 있으면 ACL이 있다는 뜻이다.
+#10217 /dev/sdb1의 ext4 파일 시스템에 DATA라는 레이블을 붙이는 e2label 명령을 쓰시오.
+= e2label /dev/sdb1 DATA
+> tune2fs -L DATA /dev/sdb1로도 된다. XFS는 xfs_admin -L을 쓴다.
+#10218 사용자 kim의 디스크 쿼터 한도를 편집기로 고치는 명령을 쓰시오.
+= edquota -u kim
+= edquota kim
+> 편집기 없이 숫자로 정하려면 setquota를 쓴다.
+#10219 /home 파일 시스템의 사용자별 쿼터 사용량을 표로 보는 명령을 쓰시오.
+= repquota /home
+= repquota -u /home
+> 모든 파일 시스템을 보려면 repquota -a를 쓴다.
+#10220 이미지 파일 rocky.iso를 /mnt에 loop 장치로 마운트하는 명령을 쓰시오.
+= mount -o loop rocky.iso /mnt
+> 일반 파일을 블록 장치처럼 다루게 한다.
+#10221 ext4 파일 시스템 /dev/datavg/homelv를 논리 볼륨의 크기에 맞게 늘리는 명령을 쓰시오.
+= resize2fs /dev/datavg/homelv
+> XFS는 마운트 지점을 적어 xfs_growfs를 쓴다.
+#10222 물리 볼륨 /dev/sdb1에 든 자료를 같은 볼륨 그룹의 다른 디스크로 옮기는 LVM 명령을 쓰시오.
+= pvmove /dev/sdb1
+> 옮긴 뒤 vgreduce로 볼륨 그룹에서 빼면 디스크를 떼어 낼 수 있다.
+#10223 현재 디렉터리 아래에 a/b/c 디렉터리를 중간 것까지 한 번에 만드는 명령을 쓰시오.
+= mkdir -p a/b/c
+> 이미 있어도 오류를 내지 않는다.
+#10224 파일 a.txt의 하드 링크 b.txt를 만드는 명령을 쓰시오.
+= ln a.txt b.txt
+> 같은 아이노드를 가리키므로 ls -i로 보면 번호가 같다.
+#10225 실행 중인 httpd의 연결을 끊지 않고 설정만 다시 읽게 하는 systemctl 명령을 쓰시오.
+= systemctl reload httpd
+= systemctl reload httpd.service
+> 유닛 파일을 다시 읽는 daemon-reload와는 다른 명령이다.
+#10226 sshd가 부팅할 때 자동으로 시작되게 설정되어 있는지 확인하는 systemctl 명령을 쓰시오.
+= systemctl is-enabled sshd
+= systemctl is-enabled sshd.service
+> 지금 실행 중인지는 is-active로 본다.
+#10227 시작에 실패한 systemd 유닛만 보는 명령을 쓰시오.
+= systemctl --failed
+= systemctl list-units --failed
+= systemctl list-units --state=failed
+= systemctl --state=failed
+> 까닭은 systemctl status나 journalctl -u로 찾는다.
+#10228 PID가 4321인 프로세스에 HUP 시그널을 보내는 kill 명령을 쓰시오.
+= kill -HUP 4321
+= kill -1 4321
+= kill -SIGHUP 4321
+= kill -s HUP 4321
+> 많은 데몬이 이 시그널을 받으면 설정을 다시 읽는다.
+#10229 ./job.sh를 nice 값 5로 시작하는 nice 명령을 쓰시오.
+= nice -n 5 ./job.sh
+= nice -5 ./job.sh
+> 이미 실행 중인 프로세스에는 renice를 쓴다.
+#10230 모든 프로세스를 부모와 자식 관계가 보이게 PID와 함께 나무 모양으로 보는 명령을 쓰시오.
+= pstree -p
+> ps -ef --forest로도 볼 수 있다.
+#10231 80번 포트를 쓰고 있는 프로세스를 lsof로 찾는 명령을 쓰시오.
+= lsof -i :80
+= lsof -i:80
+> TCP만 보려면 lsof -i tcp:80으로 적는다.
+#10232 at으로 예약한 작업의 목록을 보는 명령을 쓰시오.
+= atq
+= at -l
+> 지울 때는 atrm이나 at -d에 번호를 적는다.
+#10233 현재 사용자의 crontab을 통째로 지우는 명령을 쓰시오.
+= crontab -r
+> 묻지 않고 지우므로 먼저 crontab -l로 내용을 저장해 두는 것이 좋다.
+#10234 설치된 패키지 httpd를 rpm으로 지우는 명령을 쓰시오.
+= rpm -e httpd
+= rpm --erase httpd
+> 의존성 때문에 지워지지 않으면 dnf remove를 쓰는 것이 안전하다.
+#10235 설치된 bash 패키지의 버전과 설명 등 정보를 보는 rpm 명령을 쓰시오.
+= rpm -qi bash
+= rpm -q -i bash
+> 아직 설치하지 않은 파일이라면 -p를 더해 -qpi로 본다.
+#10236 아직 설치하지 않은 tool-1.0.rpm에 든 파일의 목록을 보는 rpm 명령을 쓰시오.
+= rpm -qpl tool-1.0.rpm
+= rpm -qlp tool-1.0.rpm
+> -p가 패키지 파일을 살피라는 뜻이다.
+#10237 배포한 곳의 공개키 파일 RPM-GPG-KEY를 rpm에 등록하는 명령을 쓰시오.
+= rpm --import RPM-GPG-KEY
+> 등록한 뒤 rpm -K로 패키지의 서명을 확인한다.
+#10238 dnf로 httpd와 그 의존성을 묻지 않고 설치하는 명령을 쓰시오.
+= dnf install -y httpd
+= dnf -y install httpd
+> -y는 모든 물음에 예라고 답한다.
+#10239 dnf에서 새 버전이 나온 패키지가 있는지 설치하지 않고 확인하는 명령을 쓰시오.
+= dnf check-update
+> 실제로 올리는 것은 dnf upgrade다.
+#10240 dnf가 한 작업 가운데 7번을 되돌리는 명령을 쓰시오.
+= dnf history undo 7
+> 번호는 dnf history로 확인한다.
+#10241 데비안 계열에서 내려받은 tool.deb를 설치하는 dpkg 명령을 쓰시오.
+= dpkg -i tool.deb
+= dpkg --install tool.deb
+> 모자란 의존성은 apt -f install로 채운다.
+#10242 gzip으로 압축한 묶음 a.tar.gz를 풀지 않고 목록만 보는 tar 명령을 쓰시오.
+= tar -tzf a.tar.gz
+= tar tzf a.tar.gz
+= tar -tzvf a.tar.gz
+= tar tzvf a.tar.gz
+= tar -tf a.tar.gz
+= tar tf a.tar.gz
+> 풀기 전에 확인하면 파일이 엉뚱한 곳에 흩어지는 일을 막는다.
+#10243 /etc/sysctl.conf에 적은 커널 매개변수를 바로 적용하는 명령을 쓰시오.
+= sysctl -p
+= sysctl -p /etc/sysctl.conf
+> /etc/sysctl.d까지 모두 읽으려면 sysctl --system을 쓴다.
+#10244 모듈 e1000e의 설명과 매개변수를 보는 명령을 쓰시오.
+= modinfo e1000e
+> 매개변수만 보려면 modinfo -p를 쓴다.
+#10245 BSD 계열의 명령으로 프린터 lp0에 a.txt를 3부 인쇄하시오.
+= lpr -P lp0 -#3 a.txt
+= lpr -P lp0 -# 3 a.txt
+= lpr -#3 -P lp0 a.txt
+= lpr -# 3 -P lp0 a.txt
+= lpr -Plp0 -#3 a.txt
+> System V 계열이라면 lp -d lp0 -n 3 a.txt다.
+#10246 최근에 로그인한 기록을 10줄만 보는 last 명령을 쓰시오.
+= last -n 10
+= last -10
+= last -n10
+> /var/log/wtmp를 읽는다. 실패한 기록은 lastb로 본다.
+#10247 "backup done"이라는 글을 시스템 로그에 남기는 명령을 쓰시오.
+= logger "backup done"
+= logger 'backup done'
+= logger backup done
+> -p local0.info처럼 종류와 우선순위를 정할 수 있다.
+#10248 logrotate 설정 /etc/logrotate.conf를 때가 되지 않아도 지금 강제로 실행하는 명령을 쓰시오.
+= logrotate -f /etc/logrotate.conf
+= logrotate --force /etc/logrotate.conf
+> 실제로 바꾸지 않고 시험만 하려면 -d를 쓴다.
+#10249 iptables의 규칙을 줄 번호와 함께, 주소를 숫자로 보는 명령을 쓰시오.
+= iptables -nL --line-numbers
+= iptables -L -n --line-numbers
+= iptables -n -L --line-numbers
+> 이 번호로 iptables -D INPUT 3처럼 규칙을 지운다.
+#10250 iptables의 지금 규칙을 /root/fw.rules 파일로 저장하는 명령을 쓰시오.
+= iptables-save > /root/fw.rules
+= iptables-save >/root/fw.rules
+= iptables-save -f /root/fw.rules
+> 되살릴 때는 iptables-restore < /root/fw.rules를 쓴다.
+#10251 firewalld에서 지금 기본 영역의 설정을 모두 보는 명령을 쓰시오.
+= firewall-cmd --list-all
+> 다른 영역은 --zone=이름을 더한다.
+#10252 네트워크 카드 ens160을 끄는 ip 명령을 쓰시오.
+= ip link set ens160 down
+= ip link set dev ens160 down
+> 켤 때는 down을 up으로 바꾼다. 원격으로 접속 중이라면 연결이 끊어지므로 조심한다.
+#10253 192.168.0.1에 ping을 네 번만 보내는 명령을 쓰시오.
+= ping -c 4 192.168.0.1
+= ping -c4 192.168.0.1
+= ping 192.168.0.1 -c 4
+> 리눅스에서는 횟수를 정하지 않으면 Ctrl+C를 누를 때까지 계속 보낸다.
+#10254 ens160 카드로 지나는 패킷을 cap.pcap 파일로 저장하는 tcpdump 명령을 쓰시오.
+= tcpdump -i ens160 -w cap.pcap
+= tcpdump -w cap.pcap -i ens160
+> 저장한 파일은 tcpdump -r이나 Wireshark로 읽는다.
+#10255 https://example.com의 응답 머리글만 보는 curl 명령을 쓰시오.
+= curl -I https://example.com
+= curl --head https://example.com
+> HEAD 요청을 보내므로 본문은 받지 않는다.
+#10256 서버를 새로 설치한 192.168.0.10의 옛 호스트 키를 known_hosts에서 지우는 명령을 쓰시오.
+= ssh-keygen -R 192.168.0.10
+> 새로 설치한 적이 없는데 키가 바뀌었다면 먼저 까닭을 확인해야 한다.
+#10257 가상 머신 vm1을 정상적으로 끄는 virsh 명령을 쓰시오.
+= virsh shutdown vm1
+> virsh destroy는 전원을 뽑듯이 강제로 끈다.
+#10258 호스트가 켜질 때 가상 머신 vm1도 저절로 시작하게 하는 virsh 명령을 쓰시오.
+= virsh autostart vm1
+> 끄려면 virsh autostart --disable vm1을 쓴다.
+#10259 멈춘 것까지 모든 컨테이너를 보는 docker 명령을 쓰시오.
+= docker ps -a
+= docker ps --all
+= docker container ls -a
+> -a가 없으면 실행 중인 것만 나온다.
+#10260 smb.conf의 문법을 검사하는 명령을 쓰시오.
+= testparm
+= testparm /etc/samba/smb.conf
+> 적용될 설정을 함께 보여 준다.
+#10261 삼바 서버 192.168.0.10의 공유 목록을 kim 계정으로 보는 smbclient 명령을 쓰시오.
+= smbclient -L 192.168.0.10 -U kim
+= smbclient -L //192.168.0.10 -U kim
+= smbclient -U kim -L 192.168.0.10
+> NFS의 공유 목록은 showmount -e로 본다.
+#10262 postfix의 대기열에 쌓인 메일을 모두 지우는 명령을 쓰시오.
+= postsuper -d ALL
+> 지우기 전에 postqueue -p로 목록을 확인한다.
+#10263 이미 있는 /etc/httpd/.htpasswd에 사용자 lee를 더하는 명령을 쓰시오.
+= htpasswd /etc/httpd/.htpasswd lee
+> -c를 붙이면 파일이 새로 만들어져 원래 사용자가 모두 사라진다.
+#10264 a.txt의 줄을 숫자로 보고 큰 것부터 늘어놓는 sort 명령을 쓰시오.
+= sort -nr a.txt
+= sort -rn a.txt
+= sort -n -r a.txt
+= sort -r -n a.txt
+> -n이 없으면 글자 순서로 보아 10이 9보다 앞에 온다.
+#10265 셸에서 ls -l을 ll이라는 별명으로 쓰게 하는 명령을 쓰시오.
+= alias ll='ls -l'
+= alias ll="ls -l"
+> 계속 쓰려면 ~/.bashrc에 적는다. 없앨 때는 unalias ll을 쓴다.
+#10266 시스템 시각을 하드웨어 시계(RTC)에 적는 hwclock 명령을 쓰시오.
+= hwclock -w
+= hwclock --systohc
+> 거꾸로 하드웨어 시계의 시각으로 시스템을 맞추려면 -s(--hctosys)를 쓴다.
+#10267 파일 a.sh의 문법만 검사하고 실행하지 않는 bash 명령을 쓰시오.
+= bash -n a.sh
+> 실행 과정을 한 줄씩 보려면 bash -x를 쓴다.
+#10268 현재 디렉터리와 그 아래에서 "TODO"가 든 파일의 이름만 찾는 grep 명령을 -rl 옵션으로 쓰시오.
+= grep -rl TODO .
+= grep -rl "TODO" .
+= grep -rl 'TODO' .
+= grep -rl TODO
+= grep -rl "TODO"
+> -r은 하위 디렉터리까지, -l은 파일 이름만 보여 준다.
+#10269 /etc/passwd에서 사용자 이름과 셸(1번째와 7번째 칸)만 보여 주는 awk 명령을 쓰시오. 두 칸은 쉼표로 이어 출력한다.
+= awk -F: '{print $1, $7}' /etc/passwd
+= awk -F: '{print $1,$7}' /etc/passwd
+= awk -F ':' '{print $1, $7}' /etc/passwd
+= awk -F':' '{print $1, $7}' /etc/passwd
+= awk -F ':' '{print $1,$7}' /etc/passwd
+= awk -F':' '{print $1,$7}' /etc/passwd
+> 쉼표를 쓰면 사이에 빈칸이 들어간다.
+#10270 a.txt의 소문자를 모두 대문자로 바꾸어 화면에 보여 주는 tr 명령을 쓰시오. 입력은 <로 넣고 범위는 a-z와 A-Z를 쓴다.
+= tr a-z A-Z < a.txt
+= tr 'a-z' 'A-Z' < a.txt
+= tr "a-z" "A-Z" < a.txt
+= tr a-z A-Z <a.txt
+= tr 'a-z' 'A-Z' <a.txt
+> tr은 파일 이름을 인수로 받지 않는다.
+#10271 100MB 단위로 big.iso를 나누어 part_로 시작하는 파일들을 만드는 split 명령을 쓰시오.
+= split -b 100M big.iso part_
+= split -b 100m big.iso part_
+= split -b100M big.iso part_
+> 합칠 때는 cat part_* > big.iso를 쓴다.
+#10272 두 디렉터리 old와 new의 차이를 하위 디렉터리까지 비교하는 diff 명령을 쓰시오.
+= diff -r old new
+= diff -r old/ new/
+> 이름이 다른 파일만 보려면 -q를 더한다.
+#10273 사용자 kim이 연 파일의 목록을 보는 lsof 명령을 쓰시오.
+= lsof -u kim
+> +D 디렉터리를 쓰면 그 아래에서 열린 파일을 찾는다.
+#10274 하위 디렉터리로 내려가지 않고 /var 바로 아래 항목마다 크기를 보기 쉽게 보는 du 명령을 --max-depth=1로 쓰시오.
+= du -h --max-depth=1 /var
+= du --max-depth=1 -h /var
+= du -h /var --max-depth=1
+= du /var -h --max-depth=1
+> -d 1로도 쓴다. sort -h로 이으면 큰 것을 찾기 쉽다.
+#10275 이름이 .log로 끝나고 30일보다 오래 바뀌지 않은 /var/log 아래 파일을 찾는 find 명령을 -name, -mtime 순서로 쓰시오.
+= find /var/log -name "*.log" -mtime +30
+= find /var/log -name '*.log' -mtime +30
+= find /var/log -name \*.log -mtime +30
+> 지우기 전에 이렇게 목록부터 확인한다.
+#10276 로그인한 사용자 모두의 터미널에 "10분 뒤 재부팅"을 알리는 wall 명령을 쓰시오.
+= wall "10분 뒤 재부팅"
+= wall '10분 뒤 재부팅'
+= wall 10분 뒤 재부팅
+> 한 사람에게만 보내려면 write를 쓴다.
+#10277 /data 디렉터리와 그 아래의 그룹만 dev로 모두 바꾸는 chgrp 명령을 쓰시오.
+= chgrp -R dev /data
+= chgrp dev -R /data
+> chown -R :dev /data로도 된다.
+#10278 a.txt에서 다른 사용자(other)의 모든 권한을 빼는 chmod 명령을 기호로 쓰시오.
+= chmod o-rwx a.txt
+= chmod o= a.txt
+> 숫자로 하면 소유자와 그룹의 권한까지 함께 적어야 한다.
+#10279 논리 볼륨의 목록을 간단한 표로 보는 명령을 쓰시오.
+= lvs
+> pvs는 물리 볼륨, vgs는 볼륨 그룹을 보여 준다. 자세한 것은 lvdisplay로 본다.
+#10280 논리 볼륨 /dev/datavg/homelv를 5GB 늘리면서 파일 시스템도 함께 늘리는 lvextend 명령을 -r과 -L 순서로 쓰시오.
+= lvextend -r -L +5G /dev/datavg/homelv
+= lvextend -r -L+5G /dev/datavg/homelv
+= lvextend -rL +5G /dev/datavg/homelv
+= lvextend -L +5G -r /dev/datavg/homelv
+> -r이 없으면 resize2fs나 xfs_growfs를 따로 해야 한다.
+#10282 실행 중인 서비스 유닛만 보는 systemctl 명령을 --type과 --state 순서로 쓰시오.
+= systemctl list-units --type=service --state=running
+= systemctl --type=service --state=running
+= systemctl list-units --type service --state running
+> 설치된 유닛 파일 모두는 list-unit-files로 본다.
+#10283 tool-1.0.rpm을 자세한 내용과 진행 막대를 보이며 새로 설치하는 rpm 명령을 쓰시오.
+= rpm -ivh tool-1.0.rpm
+> 이미 있는 것을 올릴 때는 -Uvh를 쓴다.
+#10284 설치된 모든 패키지 가운데 이름에 kernel이 든 것을 찾는 rpm과 grep 명령을 쓰시오.
+= rpm -qa | grep kernel
+= rpm -qa|grep kernel
+= rpm -qa | grep "kernel"
+> rpm -qa 'kernel*'로도 찾을 수 있다.
+#10285 dnf로 httpd 패키지를 지우는 명령을 쓰시오.
+= dnf remove httpd
+= dnf remove -y httpd
+= dnf -y remove httpd
+= dnf erase httpd
+> 의존하는 패키지도 함께 지워지므로 목록을 확인한다.
+#10286 이름이나 설명에 ftp가 든 패키지를 dnf에서 찾는 명령을 쓰시오.
+= dnf search ftp
+> 파일로 찾으려면 dnf provides를 쓴다.
+#10287 데비안 계열에서 설치된 패키지를 모두 새 버전으로 올리는 apt 명령을 쓰시오.
+= apt upgrade
+= apt -y upgrade
+= apt upgrade -y
+> 먼저 apt update로 목록을 새로 받아야 한다.
+#10288 기본 프린터를 lp0으로 정하는 lpadmin 명령을 쓰시오.
+= lpadmin -d lp0
+> 새 프린터를 더할 때는 -p와 -v를 쓰고, -x로 지운다.
+#10289 모든 프린터와 인쇄 작업의 상태를 자세히 보는 lpstat 명령을 쓰시오.
+= lpstat -t
+> -p는 프린터의 상태만, -o는 작업만 보여 준다.
+#10290 실행 중인 컨테이너 web에서 bash를 대화형으로 실행하는 docker 명령을 쓰시오.
+= docker exec -it web bash
+= docker exec -it web /bin/bash
+= docker exec -ti web bash
+= docker exec -i -t web bash
+> 나올 때 exit를 해도 컨테이너는 계속 실행된다.
+#10291 컨테이너 web의 로그를 계속 이어서 보는 docker 명령을 쓰시오.
+= docker logs -f web
+= docker logs --follow web
+> 표준 출력과 표준 오류에 쓴 내용이 나온다.
+#10292 받아 둔 docker 이미지의 목록을 보는 명령을 쓰시오.
+= docker images
+= docker image ls
+> 지울 때는 docker rmi를 쓴다.
+#10293 nmcli로 만들어 둔 연결의 목록을 보는 명령을 쓰시오.
+= nmcli connection show
+= nmcli con show
+= nmcli c show
+= nmcli c
+= nmcli con
+= nmcli connection
+> 장치의 상태는 nmcli device status로 본다.
+#10294 네트워크 카드 ens160의 속도와 연결 상태를 하드웨어 수준에서 보는 명령을 쓰시오.
+= ethtool ens160
+> Link detected: no라면 케이블을 살핀다.
+#10295 이웃한 컴퓨터의 IP와 MAC 주소(ARP 캐시)를 보는 ip 명령을 쓰시오.
+= ip neigh
+= ip neighbor
+= ip neigh show
+= ip n
+= ip neighbour
+> 예전의 arp -a와 같은 내용이다.
+#10296 /data 디렉터리를 통째로 192.168.0.30의 /backup에 root로 복사하는 scp 명령을 쓰시오.
+= scp -r /data root@192.168.0.30:/backup
+= scp -r /data root@192.168.0.30:/backup/
+> 바뀐 것만 보내려면 rsync가 빠르다.
+#10297 ed25519 방식의 SSH 열쇠를 새로 만드는 명령을 쓰시오.
+= ssh-keygen -t ed25519
+> 개인키에는 암호를 걸어 두는 것이 안전하다.
+#10298 끊긴 다운로드 https://example.com/big.iso를 이어서 받는 wget 명령을 쓰시오.
+= wget -c https://example.com/big.iso
+= wget --continue https://example.com/big.iso
+> 서버가 이어받기를 지원해야 한다.
+#10299 a.iso의 SHA-256 해시 값을 구하는 명령을 쓰시오.
+= sha256sum a.iso
+> 내려받은 곳에서 알려 준 값과 견준다.
+#10300 /etc/passwd에서 5번째 줄부터 10번째 줄까지만 보는 sed 명령을 쓰시오.
+= sed -n '5,10p' /etc/passwd
+= sed -n 5,10p /etc/passwd
+= sed -n "5,10p" /etc/passwd
+> -n이 없으면 모든 줄이 나오고 고른 줄이 한 번 더 나온다.
+#20301 이번 셸에서 만든 환경 변수 LAB를 없애는 명령을 쓰시오.
+= unset LAB
+> 값만 비우려면 LAB=로 적는다.
+#20302 오늘 날짜를 2026-12-31과 같은 모양으로 보여 주는 date 명령을 쓰시오.
+= date +%F
+= date +%Y-%m-%d
+= date "+%Y-%m-%d"
+= date '+%Y-%m-%d'
+> 백업 파일의 이름에 넣을 때 $(date +%F)로 쓴다.
+#20303 시스템이 마지막으로 켜진 시각을 보는 who 명령을 쓰시오.
+= who -b
+> uptime은 켜진 뒤 지난 시간을 보여 준다.
+#20305 현재 디렉터리 아래의 빈 파일을 모두 찾는 find 명령을 -type, -empty 순서로 쓰시오.
+= find . -type f -empty
+= find -type f -empty
+> 지우려면 목록을 확인한 뒤 -delete를 붙인다.
+#20306 docs 디렉터리를 docs.zip으로 압축하는 zip 명령을 쓰시오.
+= zip -r docs.zip docs
+= zip -r docs.zip docs/
+= zip -r docs docs
+> -r이 없으면 디렉터리 안의 파일이 들어가지 않는다.
+#20307 data.xz의 압축을 풀어 data로 만드는 명령을 쓰시오.
+= xz -d data.xz
+= unxz data.xz
+= xz --decompress data.xz
+> 원본을 남기려면 -k를 더한다.
+#20308 /home을 레벨 0으로 /backup/home.dump에 백업하고 기록을 /etc/dumpdates에 남기는 dump 명령을 쓰시오. 옵션은 -0uf로 쓴다.
+= dump -0uf /backup/home.dump /home
+> 다음에 -1로 백업하면 이 뒤에 바뀐 것만 담는다.
+#20309 현재 디렉터리에 dump로 만든 /backup/home.dump 전체를 복구하는 restore 명령을 쓰시오.
+= restore -rf /backup/home.dump
+= restore -r -f /backup/home.dump
+> 골라서 복구하려면 -if를 쓴다.
+#20310 CPU의 종류와 코어 수를 보는 명령을 쓰시오.
+= lscpu
+> /proc/cpuinfo에도 자세한 내용이 있다.
+#20311 그래픽 카드나 랜 카드 같은 PCI 장치의 목록과 쓰는 드라이버를 함께 보는 lspci 명령을 쓰시오.
+= lspci -k
+> USB 장치는 lsusb로 본다.
+#20312 디스크마다 사용률과 대기 시간을 자세히 2초 간격으로 보는 iostat 명령을 쓰시오.
+= iostat -x 2
+= iostat -xd 2
+= iostat -dx 2
+> %util이 100에 가깝고 await가 크면 디스크가 느린 것이다.
+#20313 방화벽 firewalld의 기본 영역을 보는 firewall-cmd 명령을 쓰시오.
+= firewall-cmd --get-default-zone
+> 바꿀 때는 --set-default-zone=영역을 쓴다.
+#20314 SELinux에서 http_port_t에 TCP 8081번 포트를 더하는 semanage 명령을 쓰시오. -a, -t, -p 순서로 쓴다.
+= semanage port -a -t http_port_t -p tcp 8081
+> 등록된 목록은 semanage port -l로 본다.
+#20315 SELinux 불리언 httpd_can_network_connect의 지금 값을 보는 명령을 쓰시오.
+= getsebool httpd_can_network_connect
+> 모두 보려면 getsebool -a를 쓴다.
+#20316 지금 디렉터리의 파일들의 SELinux 문맥을 보는 ls 명령을 쓰시오.
+= ls -Z
+= ls -lZ
+= ls -Zl
+> 프로세스의 문맥은 ps -Z로 본다.
+#20317 리스트 파일 hosts.txt의 IP마다 ping을 한 번씩 보내도록, xargs로 한 줄에 하나씩 넘기는 명령을 쓰시오. 입력은 <로 넣고 -n 1을 쓴다.
+= xargs -n 1 ping -c 1 < hosts.txt
+= xargs -n1 ping -c 1 < hosts.txt
+= xargs -n 1 ping -c1 < hosts.txt
+= xargs -n1 ping -c1 < hosts.txt
+> -P 4를 더하면 네 개씩 동시에 실행한다.
+#20318 a.txt를 두 번째 칸의 숫자가 작은 것부터 늘어놓는 sort 명령을 -k와 -n으로 쓰시오.
+= sort -k2 -n a.txt
+= sort -n -k2 a.txt
+= sort -k 2 -n a.txt
+= sort -n -k 2 a.txt
+= sort -nk2 a.txt
+= sort -k2n a.txt
+> 칸을 나누는 글자가 빈칸이 아니면 -t로 정한다.
+#20319 a.txt에서 "error"가 들지 않은 줄만 보는 grep 명령을 쓰시오.
+= grep -v error a.txt
+= grep -v "error" a.txt
+= grep -v 'error' a.txt
+> -i를 더하면 대소문자를 가리지 않는다.
+#20320 파일 a.bin이 어떤 종류의 파일인지 내용을 보고 알려 주는 명령을 쓰시오.
+= file a.bin
+> 확장자가 아니라 파일 앞부분의 표시(매직 넘버)를 본다.
+#20321 ls 명령이 별명인지, 셸에 든 것인지, 어느 파일인지 알려 주는 bash 명령을 쓰시오.
+= type ls
+= type -a ls
+> which는 PATH에 있는 실행 파일만 찾는다.
+#20322 사용자 kim에게 지금 로그인한 터미널로 메시지를 보내기 시작하는 명령을 쓰시오.
+= write kim
+> 받지 않으려면 mesg n을 한다.
+#20323 호스트 192.168.0.10의 1번부터 1000번까지 TCP 포트를 살피는 nmap 명령을 -p로 쓰시오.
+= nmap -p 1-1000 192.168.0.10
+= nmap -p1-1000 192.168.0.10
+> 허락받은 서버에만 써야 한다.
+#20324 개인키 web.key를 2048비트 RSA로 만드는 openssl genrsa 명령을 쓰시오.
+= openssl genrsa -out web.key 2048
+> 만든 뒤 chmod 600으로 다른 사람이 읽지 못하게 한다.
+#20325 개인키 web.key로 인증서 요청 파일 web.csr을 만드는 openssl req 명령을 -new, -key, -out 순서로 쓰시오.
+= openssl req -new -key web.key -out web.csr
+> 이 파일을 인증 기관에 보내 인증서를 받는다.
+#20326 a.txt의 각 줄 앞에 줄 번호를 붙여 보여 주는 cat 명령을 쓰시오.
+= cat -n a.txt
+> nl a.txt도 비슷하지만 빈 줄에는 번호를 붙이지 않는다.
+#20327 big.log의 마지막 50줄을 보는 tail 명령을 쓰시오.
+= tail -n 50 big.log
+= tail -50 big.log
+= tail -n50 big.log
+> 계속 이어 보려면 -f를 더한다.
+#20328 화면에 나오는 결과를 out.txt에도 저장하도록, df -h의 결과를 tee로 넘기는 명령을 쓰시오.
+= df -h | tee out.txt
+= df -h|tee out.txt
+> 이어서 쓰려면 tee -a를 쓴다.
+#20329 명령 make의 정상 출력과 오류를 모두 build.log에 저장하는 명령을 >와 2>&1로 쓰시오.
+= make > build.log 2>&1
+= make >build.log 2>&1
+> 순서를 바꾸어 2>&1 > build.log로 적으면 오류는 화면에 나온다.
+#20330 명령 기록에서 가장 최근의 sudo로 시작한 명령을 다시 실행하는 bash의 표기를 쓰시오.
+= !sudo
+> !!는 바로 앞의 명령을 다시 실행한다.
+#20331 사용자 kim의 UID와 속한 그룹을 모두 보는 명령을 쓰시오.
+= id kim
+> 그룹 이름만 보려면 groups kim을 쓴다.
+#20332 지금 시스템의 호스트 이름을 web01.example.com으로 계속 쓰이게 정하는 hostnamectl 명령을 쓰시오.
+= hostnamectl set-hostname web01.example.com
+= hostnamectl hostname web01.example.com
+> /etc/hostname에 저장된다.
+#20333 시스템의 언어를 한국어 UTF-8로 정하는 localectl 명령을 쓰시오.
+= localectl set-locale LANG=ko_KR.UTF-8
+= localectl set-locale ko_KR.UTF-8
+> /etc/locale.conf에 저장된다.
+#20334 시스템을 10분 뒤에 끄도록 예약하는 shutdown 명령을 쓰시오.
+= shutdown -h +10
+= shutdown +10
+= shutdown -P +10
+> 취소하려면 shutdown -c를 쓴다.
+#20335 예약해 둔 shutdown을 취소하는 명령을 쓰시오.
+= shutdown -c
+> 로그인한 사용자들에게 취소했다고 알린다.
+#20336 파일 a.txt를 지금 어떤 프로세스가 쓰고 있는지 PID와 사용자를 보는 fuser 명령을 쓰시오.
+= fuser -v a.txt
+= fuser -uv a.txt
+= fuser -vu a.txt
+> -k를 붙이면 그 프로세스를 끝내므로 조심한다.
+#20339 파일 secret.txt를 SUID, SGID, 스티키 비트 없이 소유자만 읽을 수 있게 하는 chmod 명령을 세 자리 숫자로 쓰시오.
+= chmod 400 secret.txt
+> 소유자도 고칠 수 없지만 root는 할 수 있다.
+#20340 /srv/team에 SGID를 더해 새 파일이 디렉터리의 그룹을 따르게 하는 chmod 명령을 기호로 쓰시오.
+= chmod g+s /srv/team
+> 숫자로는 2775처럼 앞에 2를 붙인다.
+#20341 소유자를 kim, 그룹을 dev로 한 번에 바꾸는 chown 명령을 a.txt에 대해 쓰시오.
+= chown kim:dev a.txt
+= chown kim.dev a.txt
+> 콜론으로 적는 것이 표준이다.
+#20342 설치된 httpd 패키지에 든 설정 파일의 목록만 보는 rpm 명령을 쓰시오.
+= rpm -qc httpd
+> -qd는 문서, -ql은 모든 파일을 보여 준다.
+#20343 파일 /usr/bin/passwd가 어느 패키지에 들어 있는지 찾는 rpm 명령을 쓰시오.
+= rpm -qf /usr/bin/passwd
+> 설치되지 않은 것까지 찾으려면 dnf provides를 쓴다.
+#20344 저널 로그를 새로 쌓이는 대로 이어서 보는 journalctl 명령을 쓰시오.
+= journalctl -f
+> 서비스 하나만 보려면 -u를 더한다.
+#20345 저널 로그가 디스크에서 차지하는 크기를 보는 명령을 쓰시오.
+= journalctl --disk-usage
+> 줄이려면 journalctl --vacuum-size=200M처럼 쓴다.
+#20346 현재 디렉터리의 Dockerfile로 myweb이라는 이름의 이미지를 만드는 docker 명령을 쓰시오.
+= docker build -t myweb .
+= docker build . -t myweb
+> 맨 끝의 점은 파일을 찾을 디렉터리다.
+#20348 example.com의 메일 서버를 찾는 dig 명령을 쓰시오.
+= dig example.com MX
+= dig MX example.com
+= dig example.com mx
+= dig mx example.com
+= dig -t MX example.com
+= dig -t mx example.com
+> 숫자가 작은 서버부터 메일을 보낸다.
+#20349 IP 주소 8.8.8.8의 이름을 거꾸로 찾는 dig 명령을 쓰시오.
+= dig -x 8.8.8.8
+> in-addr.arpa 존의 PTR 레코드를 묻는다.
+#20350 파일 important.conf를 root도 고치거나 지울 수 없게 속성을 거는 명령을 쓰시오.
+= chattr +i important.conf
+> 풀 때는 chattr -i를 쓴다. lsattr로 확인한다.
+#20351 파일 a.txt의 여러 빈칸이 이어진 곳을 빈칸 하나로 줄여 보여 주는 tr 명령을 <로 쓰시오.
+= tr -s ' ' < a.txt
+= tr -s " " < a.txt
+= tr -s ' ' <a.txt
+= tr -s " " <a.txt
+> -s는 이어진 같은 글자를 하나로 줄인다. ps나 df의 결과를 cut으로 나누기 전에 자주 쓴다.
+#20352 두 정렬된 파일 a.txt와 b.txt에서 양쪽에 모두 있는 줄만 보여 주는 comm 명령을 쓰시오.
+= comm -12 a.txt b.txt
+= comm -1 -2 a.txt b.txt
+> 1열은 앞 파일에만, 2열은 뒤 파일에만 있는 줄이라 둘을 숨기면 겹치는 줄만 남는다.
+#20354 파일 a.bin의 내용을 16진수와 글자로 함께 보여 주는 hexdump 명령을 쓰시오.
+= hexdump -C a.bin
+> xxd a.bin도 비슷하게 보여 준다.
+#20355 실행 파일 app 안에 든 읽을 수 있는 글자만 뽑아 보는 명령을 쓰시오.
+= strings app
+> 수상한 파일을 실행하지 않고 살필 때 쓴다.
+#20356 현재 디렉터리와 그 아래를 깊이 2까지만 나무 모양으로 보여 주는 명령을 쓰시오.
+= tree -L 2
+= tree -L 2 .
+> 디렉터리만 보려면 -d를 더한다.
+#20357 명령 ./test.sh가 실행되는 데 걸린 시간을 재는 명령을 쓰시오.
+= time ./test.sh
+> real은 실제로 걸린 시간, user와 sys는 CPU를 쓴 시간이다.
+#20358 ./job.sh가 60초를 넘기면 저절로 끝내는 timeout 명령을 쓰시오.
+= timeout 60 ./job.sh
+= timeout 60s ./job.sh
+= timeout 1m ./job.sh
+> 시간이 지나 끝나면 종료 코드가 124다.
+#20359 df -h의 결과를 2초마다 새로 보여 주는 명령을 쓰시오.
+= watch df -h
+= watch -n 2 df -h
+= watch -n2 df -h
+> watch는 기본이 2초다. -d를 붙이면 바뀐 곳을 강조한다.
+#20360 셸에서 정한 별칭 ll을 없애는 명령을 쓰시오.
+= unalias ll
+> 모두 없애려면 unalias -a를 쓴다.
+#20361 bash의 명령 기록을 메모리에서 모두 지우는 명령을 쓰시오.
+= history -c
+> 파일에 남은 기록은 ~/.bash_history에 있다.
+#20362 셸에서 정해 둔 변수 NAME을 지우는 명령을 쓰시오.
+= unset NAME
+> $를 붙이지 않는다.
+#20363 셸에서 파일을 >로 덮어쓰지 못하게 막는 set 명령을 -o로 쓰시오.
+= set -o noclobber
+> set -C와 같다. 꼭 덮어쓰려면 >|를 쓴다.
+#20364 현재 셸에서 만들 수 있는 코어 파일의 크기를 0으로 막는 ulimit 명령을 쓰시오.
+= ulimit -c 0
+> 코어 파일에는 메모리의 내용이 담겨 비밀번호가 새어 나갈 수 있다.
+#20365 파일 a.txt가 어떤 파일 시스템의 몇 번 아이노드인지, 시각과 권한까지 자세히 보는 명령을 쓰시오.
+= stat a.txt
+> 읽은 시각(Access), 고친 시각(Modify), 상태가 바뀐 시각(Change)을 모두 보여 준다.
+#20366 파일 a.txt의 고친 시각을 b.txt와 똑같게 맞추는 touch 명령을 쓰시오.
+= touch -r b.txt a.txt
+> 직접 정하려면 touch -d "2026-12-31 09:00" a.txt처럼 쓴다.
+#20367 심볼릭 링크 app이 마지막에 가리키는 실제 경로를 보여 주는 readlink 명령을 쓰시오.
+= readlink -f app
+> realpath app도 같은 결과를 낸다.
+#20368 이미 있는 심볼릭 링크 current가 /opt/app-2를 가리키도록 강제로 바꾸는 ln 명령을 -sfn으로 쓰시오.
+= ln -sfn /opt/app-2 current
+> -n이 없으면 current가 가리키는 디렉터리 안에 새 링크가 생긴다.
+#20369 5단계의 디렉터리 a/b/c/d/e를 한 번에 만드는 명령을 쓰시오.
+= mkdir -p a/b/c/d/e
+> 이미 있어도 오류를 내지 않는다.
+#20370 디렉터리 /srv/new를 권한 750, 소유자 kim, 그룹 dev로 한 번에 만드는 install 명령을 -d -m -o -g 순서로 쓰시오.
+= install -d -m 750 -o kim -g dev /srv/new
+= install -d -m 0750 -o kim -g dev /srv/new
+> Makefile의 make install에서 파일을 놓을 때도 쓴다.
+#20373 커널 매개변수 net.ipv4.ip_forward의 지금 값을 보는 sysctl 명령을 쓰시오.
+= sysctl net.ipv4.ip_forward
+= sysctl -n net.ipv4.ip_forward
+> 1이면 다른 네트워크로 패킷을 넘겨준다.
+#20374 메모리의 종류와 꽂힌 슬롯을 바이오스 정보에서 보는 dmidecode 명령을 -t로 쓰시오.
+= dmidecode -t memory
+= dmidecode -t 17
+> root 권한이 필요하다. -t system은 제조사와 모델을 보여 준다.
+#20375 데비안 계열에서 설치된 openssh-server의 설정을 다시 묻게 하는 명령을 쓰시오.
+= dpkg-reconfigure openssh-server
+> 설치할 때 물었던 것을 다시 정할 수 있다.
+#20376 dnf로 설치한 기록의 목록을 보는 명령을 쓰시오.
+= dnf history
+= dnf history list
+> dnf history undo 번호로 그 작업을 되돌릴 수 있다.
+#20377 보안과 관련된 업데이트만 설치하는 dnf 명령을 update로 쓰시오.
+= dnf update --security
+= dnf --security update
+> upgrade로 적어도 된다.
+#20378 공유 라이브러리의 캐시에 든 목록을 보는 ldconfig 명령을 쓰시오.
+= ldconfig -p
+> 캐시 파일은 /etc/ld.so.cache다.
+#20379 패치 파일 fix.patch를 실제로 바꾸지 않고 시험해 보는 patch 명령을 -p1과 --dry-run 순서로 쓰시오.
+= patch -p1 --dry-run < fix.patch
+= patch -p1 --dry-run <fix.patch
+> 문제가 없으면 --dry-run을 빼고 실행한다. -R은 패치를 되돌린다.
+@단답형: 설정과 개념
+#201 sshd_config에서 root로 직접 로그인하지 못하게 하는 설정을 한 줄로 쓰시오.
+= PermitRootLogin no
+> 고친 뒤 sshd를 다시 읽게 해야 적용된다.
+#202 vsftpd.conf에서 익명 접속을 막는 설정을 한 줄로 쓰시오.
+= anonymous_enable=NO
+> vsftpd.conf에서는 = 양옆을 띄어 쓰면 오류가 난다.
+#203 vsftpd.conf에서 사용자를 자기 홈 디렉터리 안에 가두는 설정을 한 줄로 쓰시오.
+= chroot_local_user=YES
+> 홈 디렉터리에 쓰기 권한이 있으면 allow_writeable_chroot=YES도 필요하다.
+#204 httpd 2.4에서 192.168.0.0/24의 접근만 허용하는 지시어를 한 줄로 쓰시오.
+= Require ip 192.168.0.0/24
+= Require ip 192.168.0
+= Require ip 192.168.0.0/255.255.255.0
+> 모두 허용하려면 Require all granted, 모두 막으려면 Require all denied다.
+#205 smb.conf의 공유 설정에서 kim과 park만 접근하게 하는 설정을 한 줄로 쓰시오.
+= valid users = kim park
+= valid users = kim, park
+= valid users = kim,park
+> 쓰기를 허용할 사용자는 write list에 적는다.
+#206 named.conf에서 보조 네임 서버 192.168.0.3에만 존 전송을 허용하는 설정을 한 줄로 쓰시오.
+= allow-transfer { 192.168.0.3; };
+= allow-transfer {192.168.0.3;};
+> 중괄호 안과 밖에 세미콜론을 모두 써야 한다.
+#207 192.168.5.0/24 대역의 역방향 존 이름을 쓰시오.
+= 5.168.192.in-addr.arpa
+= 5.168.192.in-addr.arpa.
+> 네트워크 자리를 거꾸로 적고 in-addr.arpa를 붙인다.
+#208 /etc/sudoers에서 wheel 그룹이 비밀번호 없이 모든 명령을 쓰게 하는 설정을 한 줄로 쓰시오.
+= %wheel ALL=(ALL) NOPASSWD: ALL
+= %wheel ALL=(ALL) NOPASSWD:ALL
+= %wheel ALL=(ALL:ALL) NOPASSWD: ALL
+= %wheel ALL=(ALL:ALL) NOPASSWD:ALL
+> 그룹은 이름 앞에 %를 붙인다.
+#209 SELinux를 재부팅 뒤에도 permissive로 두려고 /etc/selinux/config에 쓰는 설정을 한 줄로 쓰시오.
+= SELINUX=permissive
+> 지금만 바꾸려면 setenforce 0을 쓴다.
+#210 새 사용자의 홈 디렉터리에 기본으로 복사할 파일을 넣어 두는 디렉터리의 경로를 쓰시오.
+= /etc/skel
+= /etc/skel/
+> useradd가 홈 디렉터리를 만들 때 이 안의 파일을 복사한다.
+#211 LVM에서 물리 볼륨을 여러 개 묶은 저장 공간을 무엇이라고 하는지 쓰시오.
+= 볼륨 그룹
+= VG
+= 볼륨 그룹(VG)
+= Volume Group
+> 물리 볼륨(PV)을 묶어 볼륨 그룹(VG)을 만들고, 여기서 논리 볼륨(LV)을 떼어 쓴다.
+#212 net.ipv4.ip_forward 값을 지금 바로 1로 바꾸는 sysctl 명령을 쓰시오.
+= sysctl -w net.ipv4.ip_forward=1
+= sysctl net.ipv4.ip_forward=1
+> 재부팅한 뒤에도 쓰려면 /etc/sysctl.conf에 적는다.
+#213 /etc/fstab에서 부팅할 때 fsck 검사 순서를 정하는 필드는 몇 번째인지 숫자로 쓰시오.
+= 6
+= 6번째
+= 여섯 번째
+= 여섯번째
+> 장치, 마운트할 곳, 종류, 옵션, dump 여부, fsck 순서로 여섯 칸이다. 0이면 검사하지 않고, 루트는 1, 나머지는 2로 둔다.
+#214 파일 시스템에서 사용자별 디스크 쿼터를 쓰려고 ext4의 /etc/fstab 옵션에 더하는 단어를 쓰시오.
+= usrquota
+> 그룹별 쿼터는 grpquota다. 다시 마운트하고 quotacheck로 자료를 만든 뒤 quotaon으로 켠다.
+#215 umask가 027일 때 새로 만든 디렉터리의 권한을 8진수 세 자리로 쓰시오.
+= 750
+> 디렉터리는 777에서, 일반 파일은 666에서 umask에 켜진 비트를 뺀다. 일반 파일은 640이 된다.
+#216 권한 -rwxr-s--x를 8진수 네 자리로 쓰시오.
+= 2751
+> 그룹의 실행 자리에 소문자 s가 있으므로 Set-GID(2)와 실행 권한이 함께 있다. 소유자 7, 그룹 5, 다른 사용자 1이다.
+#217 sshd_config에서 SSH 포트를 2222번으로 바꾸는 설정을 한 줄로 쓰시오.
+= Port 2222
+> 방화벽과 SELinux(semanage port)에서도 새 포트를 허용해야 접속된다.
+#218 sshd_config에서 비밀번호 인증을 쓰지 않게 하는 설정을 한 줄로 쓰시오.
+= PasswordAuthentication no
+> 먼저 공개키로 로그인되는지 확인한 뒤에 바꾼다.
+#219 모든 사용자의 셸이 10분 동안 입력이 없으면 끝나도록 /etc/profile에 적는 변수 설정을 쓰시오.
+= TMOUT=600
+= export TMOUT=600
+> 단위는 초다.
+#220 rsyslog.conf에서 메일과 관련된 모든 로그를 /var/log/maillog에 적는 설정을 한 줄로 쓰시오.
+= mail.* /var/log/maillog
+= mail.* -/var/log/maillog
+> 앞에 -를 붙이면 기록할 때마다 디스크에 바로 쓰지 않아 빠르지만 갑자기 꺼지면 잃을 수 있다.
+#221 rsyslog에서 가장 높은(심각한) 우선순위의 이름을 쓰시오.
+= emerg
+= panic
+> emerg, alert, crit, err, warning, notice, info, debug 순서다. panic은 emerg의 예전 이름이다.
+#222 logrotate 설정에서 나눈 로그를 4개까지만 보관하게 하는 설정을 쓰시오.
+= rotate 4
+> weekly와 함께 쓰면 약 한 달 치를 보관한다.
+#223 다른 컴퓨터의 ping에 답하지 않게 하는 커널 매개변수를 sysctl.conf에 적는 한 줄로 쓰시오.
+= net.ipv4.icmp_echo_ignore_all = 1
+= net.ipv4.icmp_echo_ignore_all=1
+> 적은 뒤 sysctl -p로 적용한다.
+#224 SYN Flooding에 대비해 SYN 쿠키를 켜는 설정을 sysctl.conf에 적는 한 줄로 쓰시오.
+= net.ipv4.tcp_syncookies = 1
+= net.ipv4.tcp_syncookies=1
+> 연결 대기열이 가득 차도 정상 접속을 받을 수 있게 한다.
+#225 httpd.conf에서 웹 문서의 최상위 디렉터리를 /web으로 정하는 설정을 한 줄로 쓰시오.
+= DocumentRoot "/web"
+= DocumentRoot /web
+> <Directory "/web"> 안에 Require all granted도 있어야 접근할 수 있다.
+#226 httpd에서 서버 정보를 가장 적게 드러내는 ServerTokens 설정을 한 줄로 쓰시오.
+= ServerTokens Prod
+= ServerTokens ProductOnly
+> 응답 머리글에 Apache라고만 나온다. 오류 페이지의 서버 정보는 ServerSignature Off로 끈다.
+#227 /etc/exports에서 /data를 192.168.0.0/24에 읽기와 쓰기로 공유하는 한 줄을 쓰시오.
+= /data 192.168.0.0/24(rw)
+= /data 192.168.0.0/255.255.255.0(rw)
+> 주소와 괄호 사이에 빈칸을 두면 모든 호스트에 쓰기를 허용하게 되므로 붙여 쓴다.
+#228 /etc/aliases에서 webmaster 앞으로 온 메일을 kim과 park가 함께 받게 하는 한 줄을 쓰시오.
+= webmaster: kim,park
+= webmaster: kim, park
+> 고친 뒤 newaliases를 실행한다.
+#229 /etc/mail/access에서 spam.com의 메일을 거부한다는 안내와 함께 돌려보내는 한 줄을 쓰시오.
+= spam.com REJECT
+= From:spam.com REJECT
+> 답장 없이 버리려면 DISCARD, 거쳐 가게 하려면 RELAY를 쓴다.
+#230 존 파일에서 mail.example.com을 우선순위 10의 메일 서버로 정하는 MX 레코드를 IN부터 쓰시오.
+= IN MX 10 mail.example.com.
+> 숫자가 작을수록 먼저 쓴다. 이름 끝에 점을 빠뜨리면 뒤에 존 이름이 또 붙는다.
+#231 dhcpd.conf에서 192.168.0.100부터 192.168.0.200까지 나누어 주는 설정을 한 줄로 쓰시오.
+= range 192.168.0.100 192.168.0.200;
+> subnet 괄호 안에 적고 끝에 세미콜론을 붙인다.
+#232 하드웨어 가상화를 지원하는 AMD CPU의 /proc/cpuinfo에 나오는 플래그 이름을 쓰시오.
+= svm
+> 인텔 CPU는 vmx가 나온다.
+#233 리눅스 커널에 모듈로 들어 있어 커널을 하이퍼바이저로 만들어 주는 가상화 기술의 이름을 쓰시오.
+= KVM
+= kvm
+> 장치를 흉내 내는 QEMU와 함께 쓰고, 관리는 libvirt의 virsh로 한다.
+#234 존 파일을 고친 뒤 보조 네임 서버가 알아채도록 반드시 늘려야 하는 SOA 레코드의 값 이름을 쓰시오.
+= Serial
+= serial
+= 시리얼
+= 일련번호
+> 보통 2027010101처럼 날짜와 순번으로 적는다.
+#235 /etc/fstab에서 /dev/sdb1을 /data에 xfs로, 기본 옵션, dump와 fsck는 하지 않게 적는 한 줄을 쓰시오.
+= /dev/sdb1 /data xfs defaults 0 0
+> 장치 이름은 바뀔 수 있어 실제로는 UUID=값을 쓰는 것이 안전하다. 적은 뒤 mount -a로 확인한다.
+#236 새로 만든 일반 파일의 권한이 640이 되게 하는 umask 값을 8진수 세 자리로 쓰시오.
+= 027
+= 026
+= 037
+= 036
+= 127
+= 126
+= 137
+= 136
+> 666에서 켜진 비트를 뺀다. 027이면 디렉터리는 750이 된다.
+#237 /etc/login.defs에서 비밀번호를 쓸 수 있는 최대 날 수를 90일로 정하는 설정을 쓰시오.
+= PASS_MAX_DAYS 90
+> 앞으로 만드는 계정에만 적용된다. 이미 있는 계정은 chage -M 90으로 바꾼다.
+#238 crontab에서 평일(월요일부터 금요일) 오전 9시 정각에 /root/a.sh를 실행하는 한 줄을 쓰시오.
+= 0 9 * * 1-5 /root/a.sh
+= 00 09 * * 1-5 /root/a.sh
+= 0 9 * * mon-fri /root/a.sh
+> 분, 시, 일, 월, 요일 순서다. 0과 7은 모두 일요일이다.
+#239 crontab에서 10분마다 /root/check.sh를 실행하는 한 줄을 쓰시오.
+= */10 * * * * /root/check.sh
+= 0,10,20,30,40,50 * * * * /root/check.sh
+= 0-59/10 * * * * /root/check.sh
+> */10은 0분부터 10분 간격이라는 뜻이다.
+#240 일반 사용자의 crontab 파일이 저장되는 디렉터리를 쓰시오(RHEL 계열).
+= /var/spool/cron
+= /var/spool/cron/
+> 데비안 계열은 /var/spool/cron/crontabs다. 파일을 직접 고치지 말고 crontab -e를 쓴다.
+#241 sshd_config에서 접속할 수 있는 사용자를 kim과 park으로 제한하는 설정을 한 줄로 쓰시오.
+= AllowUsers kim park
+> 그룹으로 제한하려면 AllowGroups를 쓴다. 고친 뒤 sshd -t로 검사하고 다시 시작한다.
+#242 /etc/security/limits.conf에서 kim이 열 수 있는 파일의 수를 소프트와 하드 모두 4096개로 제한하는 한 줄을 쓰시오.
+= kim - nofile 4096
+> 가운데의 -는 soft와 hard를 함께 정한다. 프로세스 수는 nproc이다.
+#243 logrotate에서 로그를 나눌 때 0600 권한과 root 소유자, root 그룹으로 새 빈 파일을 만드는 설정을 쓰시오.
+= create 0600 root root
+= create 600 root root
+> 새 파일을 만들지 않으려면 nocreate, 내용만 비우려면 copytruncate를 쓴다.
+#244 httpd.conf에서 /secret 주소를 실제 디렉터리 /data/secret에 잇는 설정을 한 줄로 쓰시오.
+= Alias /secret /data/secret
+= Alias "/secret" "/data/secret"
+= Alias /secret "/data/secret"
+> 디렉터리의 접근 허용도 <Directory>에 따로 적어야 한다.
+#245 httpd.conf에서 디렉터리를 요청했을 때 index.html, index.php 순서로 찾게 하는 설정을 한 줄로 쓰시오.
+= DirectoryIndex index.html index.php
+> 앞에 적은 것부터 찾는다. 하나도 없고 Indexes가 켜져 있으면 파일 목록이 보인다.
+#246 웹 서버가 "요청한 페이지를 찾을 수 없음"을 알리는 HTTP 상태 코드를 숫자로 쓰시오.
+= 404
+> 403은 권한 없음, 500은 서버 내부 오류, 301은 영구 이동이다.
+#247 smb.conf의 [data] 공유에서 실제 디렉터리를 /srv/data로 정하는 설정을 한 줄로 쓰시오.
+= path = /srv/data
+= path=/srv/data
+> 리눅스의 디렉터리 권한도 맞아야 쓸 수 있다. 고친 뒤 testparm으로 검사한다.
+#248 vsftpd.conf에서 로그인한 사용자가 파일을 올릴 수 있게 하는 설정을 한 줄로 쓰시오.
+= write_enable=YES
+> vsftpd.conf에서는 = 양쪽에 빈칸을 두면 안 된다.
+#249 /etc/exports에서 클라이언트의 root를 서버에서도 root로 인정하게 하는 옵션을 쓰시오.
+= no_root_squash
+> 기본값은 root_squash로, root를 권한이 적은 사용자로 바꾼다. 위험하므로 꼭 필요한 곳에만 쓴다.
+#250 named.conf에서 스스로 답을 찾지 못하는 질의를 8.8.8.8로 넘기는 설정을 한 줄로 쓰시오.
+= forwarders { 8.8.8.8; };
+> 안쪽과 바깥쪽 모두 세미콜론이 있어야 한다. forward only;를 더하면 스스로 찾지 않는다.
+#251 존 파일에서 www를 192.168.0.10에 잇는 A 레코드를 www부터 한 줄로 쓰시오.
+= www IN A 192.168.0.10
+= www A 192.168.0.10
+> 다른 이름을 붙이려면 ftp IN CNAME www처럼 적는다.
+#252 dhcpd.conf에서 클라이언트에 기본 게이트웨이 192.168.0.1을 알려 주는 설정을 한 줄로 쓰시오.
+= option routers 192.168.0.1;
+> DNS 서버는 option domain-name-servers로 알려 준다.
+#253 TCP 세션을 맺을 때 SYN만 많이 보내 서버의 연결 대기열을 가득 채우는 공격의 이름을 쓰시오.
+= SYN Flooding
+= SYN 플러딩
+= TCP SYN Flooding
+= SYN Flood
+= syn flooding
+> SYN 쿠키를 켜거나 대기열을 늘리고, 방화벽에서 초당 SYN 수를 제한해 막는다.
+#254 출발지와 목적지 IP를 모두 공격 대상의 주소로 만들어 보내는 공격의 이름을 쓰시오.
+= Land Attack
+= 랜드 어택
+= LAND Attack
+= 랜드 공격
+= Land 공격
+> 받은 시스템이 자기에게 답을 되풀이해 보내게 만든다. 출발지가 자기 주소인 패킷을 막으면 된다.
+#255 로그를 살펴 로그인에 여러 번 실패한 IP를 방화벽으로 저절로 막는 프로그램의 이름을 쓰시오.
+= fail2ban
+= Fail2ban
+= Fail2Ban
+> jail.local에 maxretry(횟수)와 bantime(막을 시간)을 적는다.
+#256 파일의 해시값을 저장해 두고 견주어 몰래 바뀐 파일을 찾는 대표적인 무결성 검사 도구의 이름을 쓰시오.
+= Tripwire
+= tripwire
+= 트립와이어
+= AIDE
+= aide
+> 시스템을 설치한 직후 깨끗한 상태에서 기준 자료를 만들어 두어야 한다.
+#257 명령이 성공했는지 알려 주는, 바로 앞 명령의 종료 상태가 들어 있는 bash의 특수 변수를 쓰시오.
+= $?
+> 0이면 성공이고 다른 값이면 실패다.
+#258 부팅할 때 커널에 넘긴 인자를 볼 수 있는 /proc 아래의 파일을 쓰시오.
+= /proc/cmdline
+> GRUB에서 넘긴 root=, quiet 같은 내용이 나온다.
+#259 시스템이 쓰는 DNS 서버의 주소를 적는 파일의 절대 경로를 쓰시오.
+= /etc/resolv.conf
+> nameserver 8.8.8.8처럼 적는다. NetworkManager가 저절로 고치는 경우가 많다.
+#260 잘 알려진 서비스의 이름과 포트 번호를 이어 놓은 파일의 절대 경로를 쓰시오.
+= /etc/services
+> ssh 22/tcp처럼 적혀 있다. netstat이 포트를 이름으로 보여 줄 때 이 파일을 본다.
+#261 로그인하기 전에 콘솔에 보여 줄 안내 글을 적는 파일의 절대 경로를 쓰시오.
+= /etc/issue
+> 원격 접속용은 /etc/issue.net, 로그인한 뒤에 보여 주는 글은 /etc/motd다.
+#262 로그인할 수 있는 셸의 목록이 들어 있는 파일의 절대 경로를 쓰시오.
+= /etc/shells
+> chsh로 바꿀 셸은 이 목록에 있어야 한다.
+#263 root가 직접 로그인할 수 있는 터미널을 제한하던 PAM 모듈 pam_securetty가 읽는 파일의 절대 경로를 쓰시오.
+= /etc/securetty
+> 요즘 배포판에는 없는 경우가 많다. 원격에서 root로 로그인하는 것은 sshd_config에서 막는다.
+#264 이 파일이 있으면 root가 아닌 사용자의 로그인을 막는다. 점검할 때 쓰는 파일의 절대 경로를 쓰시오.
+= /etc/nologin
+> 파일에 적은 글을 보여 준다. 점검이 끝나면 지운다.
+#265 IP 주소 172.16.40.10/20이 속한 네트워크의 주소를 쓰시오(프리픽스 빼고).
+= 172.16.32.0
+> /20은 셋째 자리를 16개씩 나눈다. 40은 32부터 47까지에 들어간다.
+#266 192.168.1.0/26 네트워크에서 컴퓨터에 줄 수 있는 주소는 몇 개인지 숫자만 쓰시오.
+= 62
+> 호스트 부분이 6비트라 64개이고, 네트워크 주소와 브로드캐스트 주소를 뺀다.
+#267 서브넷 마스크 255.255.255.224를 프리픽스 길이로 쓰시오(숫자만).
+= 27
+= /27
+> 224는 2진수로 11100000이라 24비트에 3비트를 더한다.
+#268 DNS가 질의에 주로 쓰는 포트 번호를 쓰시오.
+= 53
+> 보통 UDP를 쓰고, 존 전송이나 답이 클 때는 TCP를 쓴다.
+#269 메일 서버끼리 메일을 주고받을 때 쓰는 프로토콜의 이름을 영문 약자로 쓰시오.
+= SMTP
+> 25번 포트를 쓴다. 받은 메일을 읽을 때는 POP3(110)나 IMAP(143)을 쓴다.
+#270 가상 머신 없이 커널을 함께 쓰면서 프로그램을 격리해 실행하는 기술로, Docker가 다루는 실행 단위를 무엇이라고 하는지 쓰시오.
+= 컨테이너
+= container
+> 운영체제를 통째로 띄우지 않아 가볍고 빨리 시작한다.
+#271 부팅 정보와 커널 이미지가 들어 있는 디렉터리의 절대 경로를 쓰시오.
+= /boot
+= /boot/
+> vmlinuz와 initramfs, grub2 디렉터리가 있다.
+#272 존 파일에서 ftp.example.com을 www.example.com의 별명으로 정하는 줄을 ftp로 시작해 쓰시오.
+= ftp IN CNAME www
+= ftp IN CNAME www.example.com.
+= ftp CNAME www
+= ftp CNAME www.example.com.
+> 전체 이름으로 적을 때는 끝에 점을 꼭 찍는다.
+#273 httpd.conf에서 이 서버의 이름을 www.example.com의 80번 포트로 정하는 설정을 한 줄로 쓰시오.
+= ServerName www.example.com:80
+> 적지 않으면 시작할 때 이름을 알 수 없다는 경고가 나온다.
+#274 httpd.conf에서 httpd가 8080번 포트에서 접속을 기다리게 하는 설정을 한 줄로 쓰시오.
+= Listen 8080
+> SELinux를 쓰면 허용된 포트인지도 확인한다.
+#275 smb.conf에서 공유를 읽기 전용으로 정하는 설정을 read only로 쓰시오.
+= read only = yes
+= read only = Yes
+> writable = no와 같은 뜻이다.
+#276 권한이 rw-r-----인 파일을 8진수 세 자리로 쓰시오.
+= 640
+> 소유자는 읽기와 쓰기(6), 그룹은 읽기(4), 나머지는 없음(0)이다.
+#277 bash에서 스크립트에 넘어온 인자의 개수를 담은 특수 변수를 쓰시오.
+= $#
+> $1은 첫째 인자, $0은 스크립트의 이름이다.
+#278 표준 오류만 err.txt에 저장하려고 한다. 명령 뒤에 붙일 것을 쓰시오.
+= 2> err.txt
+= 2>err.txt
+> 1은 표준 출력, 2는 표준 오류다. 둘 다 저장하려면 &> 파일을 쓴다.
+#279 SELinux의 지금 모드를 한 단어로 보여 주는 명령을 쓰시오.
+= getenforce
+> 자세히 보려면 sestatus를 쓴다.
+#280 디스크 두 개에 자료를 나누어 써서 빠르지만 하나만 고장 나도 모두 잃는 RAID의 레벨을 숫자로 쓰시오.
+= 0
+= RAID 0
+= RAID0
+> 스트라이핑이라고 한다. 중요한 자료에는 쓰지 않는다.
+#281 스위치나 라우터의 상태를 모아 감시하는 데 쓰는, UDP 161번 포트의 프로토콜 이름을 영문 약자로 쓰시오.
+= SNMP
+> v3부터 인증과 암호화를 지원한다. v1과 v2c의 커뮤니티 이름 public은 꼭 바꾼다.
+#282 sshd_config에서 한 연결에 로그인을 시도할 수 있는 횟수를 3번으로 제한하는 설정을 한 줄로 쓰시오.
+= MaxAuthTries 3
+> fail2ban을 함께 쓰면 계속 시도하는 IP를 막을 수 있다.
+#283 로그인하지 않는 서비스 계정에 주는 셸의 절대 경로를 쓰시오(접속하면 안내만 하고 끊는 것).
+= /sbin/nologin
+= /usr/sbin/nologin
+> /bin/false는 아무 말 없이 끊는다.
+#284 crontab에서 매달 1일 0시 0분에 /root/m.sh를 실행하는 한 줄을 쓰시오.
+= 0 0 1 * * /root/m.sh
+= @monthly /root/m.sh
+> 분, 시, 일, 월, 요일의 순서다.
+#285 systemd 유닛 파일에서 실행할 명령을 적는 [Service] 구역의 항목 이름을 쓰시오.
+= ExecStart
+= ExecStart=
+> 절대 경로로 적는다. 멈출 때의 명령은 ExecStop에 적는다.
+#286 systemd 유닛 파일에서 서비스가 비정상으로 끝났을 때만 다시 시작하게 하는 설정을 한 줄로 쓰시오.
+= Restart=on-failure
+> 정상으로 끝나도 늘 다시 시작하려면 always를 쓴다.
+#287 파일의 소유자와 권한, 크기, 데이터 블록의 위치를 담고 있는 자료 구조의 이름을 쓰시오.
+= 아이노드
+= inode
+= i-node
+> 파일의 이름은 아이노드가 아니라 디렉터리에 들어 있다.
+#288 사용자가 만들 수 있는 프로세스의 최대 수를 정하는 limits.conf의 항목(item) 이름을 쓰시오.
+= nproc
+> 포크 폭탄처럼 프로세스를 끝없이 만드는 일을 막는다. 열 수 있는 파일의 수는 nofile이다.
+#289 프로그램이 열어 둔 로그 파일을 그대로 쓸 수 있게, 내용을 복사한 뒤 원본을 비우는 logrotate 설정을 한 단어로 쓰시오.
+= copytruncate
+> 복사하고 비우는 사이의 로그가 조금 사라질 수 있다.
+#290 httpd에서 없는 페이지를 요청했을 때 /missing.html을 보여 주게 하는 설정을 한 줄로 쓰시오.
+= ErrorDocument 404 /missing.html
+> 상태 코드마다 따로 정할 수 있다.
+#291 httpd의 <Directory> 안에서 색인 파일이 없을 때 파일 목록이 나오지 않게 하는 설정을 한 줄로 쓰시오.
+= Options -Indexes
+> 목록이 보이면 백업 파일이나 설정 파일이 드러날 수 있다.
+#292 httpd에서 한 번 맺은 연결로 여러 요청을 처리하게 켜는 설정을 한 줄로 쓰시오.
+= KeepAlive On
+> 다음 요청을 기다리는 시간은 KeepAliveTimeout으로 정한다.
+#293 vsftpd에서 동시에 접속할 수 있는 클라이언트를 50으로 제한하는 설정을 한 줄로 쓰시오.
+= max_clients=50
+> 등호 앞뒤에 빈칸을 넣으면 오류가 난다. 한 IP의 연결 수는 max_per_ip로 정한다.
+#294 smb.conf의 공유가 네트워크 목록에 보이지 않게 하는 설정을 한 줄로 쓰시오.
+= browseable = no
+= browsable = no
+= browseable=no
+= browsable=no
+> 이름을 아는 사람은 직접 들어올 수 있으므로 보안 장치는 아니다.
+#295 smb.conf의 [global]에서 192.168.0. 대역과 127. 대역만 접속하게 하는 설정을 한 줄로 쓰시오.
+= hosts allow = 192.168.0. 127.
+= hosts allow = 127. 192.168.0.
+= allow hosts = 192.168.0. 127.
+> 끝의 점은 앞부분이 같은 주소 모두를 뜻한다.
+#296 named.conf의 zone에서 보조 네임 서버임을 나타내는 type 설정을 세미콜론까지 쓰시오.
+= type slave;
+= type secondary;
+> 주 네임 서버의 주소는 masters { }에 적는다.
+#297 named.conf에서 모든 컴퓨터의 질의를 받게 하는 설정을 세미콜론까지 한 줄로 쓰시오.
+= allow-query { any; };
+= allow-query {any;};
+> 바깥에 여는 서버라면 allow-recursion은 내부로 제한해야 한다.
+#298 /etc/hosts에 192.168.0.10을 web01이라는 이름으로 적는 한 줄을 쓰시오.
+= 192.168.0.10 web01
+> IP 주소를 먼저, 이름을 나중에 적는다. 별명을 이어서 적을 수 있다.
+#299 /etc/chrony.conf에서 시간 서버 192.168.0.1을 iburst 옵션으로 쓰는 한 줄을 쓰시오.
+= server 192.168.0.1 iburst
+> iburst는 처음에 요청을 여러 번 보내 빨리 맞추게 한다.
+#300 squid가 8080번 포트에서 요청을 받게 하는 squid.conf의 한 줄을 쓰시오.
+= http_port 8080
+> 기본값은 3128이다.
+#10301 dhcpd.conf의 host 안에서 늘 192.168.0.50을 주게 하는 설정을 세미콜론까지 쓰시오.
+= fixed-address 192.168.0.50;
+> 어느 컴퓨터인지는 hardware ethernet에 MAC 주소로 적는다.
+#10302 브로드캐스트로 온 ICMP Echo 요청에 답하지 않게 하는 커널 매개변수를 값까지 쓰시오(sysctl.conf 형식).
+= net.ipv4.icmp_echo_ignore_broadcasts = 1
+= net.ipv4.icmp_echo_ignore_broadcasts=1
+> Smurf 공격에 이용되지 않게 막는다.
+#10303 /etc/default/grub에서 부팅 화면을 5초 동안 보여 주게 하는 한 줄을 쓰시오.
+= GRUB_TIMEOUT=5
+> 고친 뒤 grub2-mkconfig로 설정 파일을 다시 만든다.
+#10304 LDAP에서 항목 하나를 유일하게 가리키는 전체 이름을 영어 약자 두 글자로 쓰시오.
+= DN
+> uid=kim,ou=people,dc=example,dc=com처럼 뿌리까지 모두 적는다.
+#10305 sendmail에서 이 서버가 받아들일 도메인을 적는 파일의 절대 경로를 쓰시오.
+= /etc/mail/local-host-names
+> 고친 뒤 sendmail을 다시 시작한다.
+#10306 사용자가 받은 메일을 다른 주소로 넘기려고 자기 홈 디렉터리에 만드는 파일의 이름을 쓰시오.
+= .forward
+= ~/.forward
+> 넘길 주소를 한 줄에 하나씩 적는다.
+#10307 cron을 쓸 수 있는 사용자만 적어 두는 파일의 절대 경로를 쓰시오.
+= /etc/cron.allow
+> 이 파일이 있으면 /etc/cron.deny는 보지 않는다.
+#10308 500GB 디스크 네 개로 RAID 5를 만들면 쓸 수 있는 용량은 몇 GB인지 숫자만 쓰시오.
+= 1500
+> 디스크 하나만큼을 패리티로 쓰므로 (4-1)×500이다.
+#10309 1TB 디스크 네 개로 RAID 6을 만들면 동시에 고장 나도 견디는 디스크는 최대 몇 개인지 숫자만 쓰시오.
+= 2
+> 패리티를 두 벌 저장한다. 쓸 수 있는 용량은 2TB다.
+#10310 네트워크 192.168.10.64/27의 브로드캐스트 주소를 쓰시오.
+= 192.168.10.95
+> /27은 32개씩 나누므로 64부터 95까지다.
+#10311 가짜 ARP 응답으로 게이트웨이의 MAC 주소를 속여 통신을 가로채는 공격의 이름을 쓰시오.
+= ARP 스푸핑
+= ARP Spoofing
+= ARP스푸핑
+> arp -s로 게이트웨이의 MAC 주소를 고정해 두면 막을 수 있다.
+#10312 /etc/ssh/sshd_config에서 빈 비밀번호로 로그인하지 못하게 하는 설정을 한 줄로 쓰시오.
+= PermitEmptyPasswords no
+> 기본값도 no이지만 분명히 적어 두면 실수로 바뀌는 것을 막는다.
+#10313 /etc/ssh/sshd_config에서 그룹 ops에 든 사용자만 접속하게 하는 설정을 한 줄로 쓰시오.
+= AllowGroups ops
+> 사용자를 하나씩 적는 AllowUsers보다 관리하기 쉽다.
+#10314 /etc/ssh/sshd_config에서 X11 프로그램의 창을 전달하지 못하게 하는 설정을 한 줄로 쓰시오.
+= X11Forwarding no
+> 쓰지 않는 기능을 끄면 공격받을 곳이 줄어든다.
+#10315 vsftpd.conf에서 한 IP에서 동시에 맺을 수 있는 연결을 3개로 제한하는 설정을 한 줄로 쓰시오.
+= max_per_ip=3
+> 전체의 수는 max_clients로 정한다.
+#10316 vsftpd.conf에서 수동 모드로 쓸 가장 작은 포트를 50000으로 정하는 설정을 한 줄로 쓰시오.
+= pasv_min_port=50000
+> pasv_max_port와 함께 정하고 그 범위를 방화벽에서 열어 준다.
+#10317 vsftpd.conf에서 익명 사용자가 파일을 올릴 수 있게 하는 설정을 한 줄로 쓰시오.
+= anon_upload_enable=YES
+> write_enable=YES도 있어야 한다. 불법 파일을 올리는 곳으로 쓰일 수 있어 특별한 까닭이 없으면 켜지 않는다.
+#10318 smb.conf의 공유에서 만들어지는 파일의 권한을 0644까지만 허용하는 설정을 한 줄로 쓰시오.
+= create mask = 0644
+= create mask=0644
+= create mode = 0644
+> 디렉터리에는 directory mask를 쓴다.
+#10319 smb.conf의 공유에서 관리자가 아니라 kim과 lee만 쓸 수 있게 목록을 정하는 설정을 한 줄로 쓰시오. kim, lee 순서로 빈칸으로 나눈다.
+= write list = kim lee
+= write list=kim lee
+> read only = yes여도 이 목록의 사용자는 쓸 수 있다. 그룹은 @dev처럼 적는다.
+#10320 smb.conf의 [global]에서 윈도 네트워크에 보이는 서버의 설명을 File Server로 정하는 한 줄을 쓰시오.
+= server string = File Server
+= server string=File Server
+> 버전이 드러나는 말은 적지 않는 편이 안전하다.
+#10321 httpd.conf에서 80번 포트로 요청을 받게 하는 설정을 한 줄로 쓰시오.
+= Listen 80
+= Listen 0.0.0.0:80
+> IP를 함께 적으면 그 주소로 온 요청만 받는다.
+#10322 httpd.conf에서 오류 페이지의 아래에 서버 정보가 나오지 않게 하는 설정을 한 줄로 쓰시오.
+= ServerSignature Off
+> 응답 머리글에서 줄이려면 ServerTokens Prod를 쓴다.
+#10323 httpd.conf에서 한 연결을 다음 요청을 기다리며 5초까지만 유지하는 설정을 한 줄로 쓰시오.
+= KeepAliveTimeout 5
+> 너무 길면 쓰지 않는 연결이 자리를 차지한다.
+#10324 httpd의 <Directory>에서 모든 접속을 허용하는 2.4 방식의 설정을 한 줄로 쓰시오.
+= Require all granted
+> 모두 막으려면 Require all denied를 쓴다. 2.2에서는 Order와 Allow를 썼다.
+#10325 httpd의 <Directory>에서 비밀번호 파일의 사용자라면 누구나 들어올 수 있게 하는 설정을 한 줄로 쓰시오.
+= Require valid-user
+> 특정한 사람만 허용하려면 Require user kim처럼 적는다.
+#10326 httpd에서 mod_ssl을 쓸 때 인증서 파일이 /etc/pki/tls/certs/web.crt임을 적는 한 줄을 쓰시오.
+= SSLCertificateFile /etc/pki/tls/certs/web.crt
+= SSLCertificateFile "/etc/pki/tls/certs/web.crt"
+> 개인키는 SSLCertificateKeyFile로 적는다.
+#10327 named.conf의 options에서 존 파일이 있는 기본 디렉터리를 /var/named로 정하는 설정을 세미콜론까지 쓰시오.
+= directory "/var/named";
+> 존의 file에는 이 디렉터리를 기준으로 한 이름을 적는다.
+#10328 named.conf의 options에서 모든 주소의 53번 포트로 요청을 받게 하는 설정을 세미콜론까지 쓰시오.
+= listen-on port 53 { any; };
+= listen-on port 53 {any;};
+= listen-on { any; };
+> 처음에는 127.0.0.1만 적혀 있어 다른 컴퓨터가 쓰지 못한다.
+#10329 named.conf의 options에서 재귀 질의를 하지 않게 하는 설정을 세미콜론까지 쓰시오.
+= recursion no;
+> 우리 도메인만 답하는 공개 서버라면 꺼 두어야 증폭 공격에 이용되지 않는다.
+#10331 /etc/nsswitch.conf에서 호스트 이름을 /etc/hosts에서 먼저, 다음에 DNS에서 찾게 하는 한 줄을 쓰시오.
+= hosts: files dns
+> files가 앞에 있어 /etc/hosts에 적은 것이 DNS보다 먼저 쓰인다.
+#10332 /etc/fstab에서 스왑 파티션 /dev/sdb2를 쓰게 하는 한 줄을 쓰시오. 마운트 지점은 swap, 옵션은 defaults로 쓴다.
+= /dev/sdb2 swap swap defaults 0 0
+> 마운트 지점을 none으로 적기도 한다. swapon -a로 바로 켤 수 있다.
+#10333 /etc/security/limits.conf에서 사용자 kim이 만들 수 있는 프로세스를 최대 100개(hard)로 제한하는 한 줄을 쓰시오.
+= kim hard nproc 100
+> 포크 폭탄을 막는 데 쓴다. 다시 로그인해야 적용된다.
+#10334 /etc/login.defs에서 일반 사용자의 가장 작은 UID를 1000으로 정하는 한 줄을 쓰시오.
+= UID_MIN 1000
+> 가장 큰 값은 UID_MAX로 정한다.
+#10335 /etc/default/useradd에서 새 사용자의 기본 셸을 정하는 변수의 이름을 쓰시오.
+= SHELL
+> useradd -D -s /bin/bash로도 바꾼다.
+#10336 /etc/sysctl.conf에서 IP 패킷을 다른 네트워크로 넘겨주게 하는 설정을 한 줄로 쓰시오(IPv4).
+= net.ipv4.ip_forward = 1
+= net.ipv4.ip_forward=1
+> 리눅스를 공유기나 VPN 서버로 쓸 때 켠다.
+#10338 logrotate 설정에서 로그 파일이 100MB를 넘으면 나누게 하는 한 줄을 쓰시오(size 사용).
+= size 100M
+> 시간과 함께 따지려면 minsize나 maxsize를 쓴다.
+#10339 logrotate 설정에서 나눈 로그를 압축하게 하는 지시어를 한 낱말로 쓰시오.
+= compress
+> 바로 앞의 것만 압축하지 않으려면 delaycompress를 함께 적는다.
+#10340 rsyslog.conf에서 crit 이상의 모든 메시지를 root가 로그인한 터미널에 보내는 한 줄을 쓰시오.
+= *.crit root
+> *로 적으면 로그인한 모두에게 보낸다. 요즘 형식으로는 :omusrmsg:root라고 적는다.
+#10341 systemd 유닛 파일의 [Install]에서 multi-user 타깃이 시작될 때 함께 시작되게 하는 한 줄을 쓰시오.
+= WantedBy=multi-user.target
+> systemctl enable을 하면 이 줄에 따라 링크를 만든다.
+#10342 systemd 유닛 파일의 [Unit]에서 네트워크 타깃 다음에 시작되게 하는 한 줄을 쓰시오(network.target).
+= After=network.target
+> 순서만 정한다. 꼭 필요하다는 뜻은 Requires나 Wants로 적는다.
+#10343 systemd 유닛 파일의 [Service]에서 kim의 권한으로 실행하게 하는 한 줄을 쓰시오.
+= User=kim
+> root가 필요 없는 서비스는 따로 만든 계정으로 실행하는 것이 안전하다.
+#10344 main.cf에서 이 메일 서버의 이름을 mail.example.com으로 정하는 postfix 설정을 한 줄로 쓰시오.
+= myhostname = mail.example.com
+= myhostname=mail.example.com
+> 보내는 IP의 역방향 DNS와 같게 맞추는 것이 좋다.
+#10345 main.cf에서 릴레이를 허용할 내부 네트워크를 127.0.0.0/8과 192.168.0.0/24로 정하는 postfix 설정을 쉼표와 빈칸으로 나누어 한 줄로 쓰시오.
+= mynetworks = 127.0.0.0/8, 192.168.0.0/24
+= mynetworks=127.0.0.0/8, 192.168.0.0/24
+= mynetworks = 127.0.0.0/8 192.168.0.0/24
+> 0.0.0.0/0으로 적으면 누구나 거쳐 보낼 수 있는 오픈 릴레이가 된다.
+#10346 dhcpd.conf에서 MAC 주소가 00:11:22:33:44:55인 컴퓨터를 가리키는 설정을 세미콜론까지 쓰시오.
+= hardware ethernet 00:11:22:33:44:55;
+> host 블록 안에 적고 fixed-address로 줄 주소를 정한다.
+#10347 squid.conf에서 나머지 모든 접속을 막는 한 줄을 쓰시오.
+= http_access deny all
+> 규칙의 맨 마지막에 적는다.
+#10348 192.168.1.130/26의 네트워크 주소를 쓰시오.
+= 192.168.1.128
+> /26은 64개씩 나누므로 0, 64, 128, 192에서 시작한다.
+#10349 한 네트워크에 호스트 50대를 두려고 한다. 주소를 가장 아끼는 서브넷 마스크를 10진수로 쓰시오.
+= 255.255.255.192
+> /26이면 62대까지 쓸 수 있다. /27은 30대라 모자란다.
+#10350 FTP가 제어 연결에 쓰는 포트 번호를 숫자로 쓰시오.
+= 21
+> 능동 모드의 데이터 연결은 20번을 쓴다.
+#10351 HTTPS가 기본으로 쓰는 TCP 포트 번호를 숫자로 쓰시오.
+= 443
+> HTTP는 80번이다.
+#10352 NTP가 쓰는 UDP 포트 번호를 숫자로 쓰시오.
+= 123
+> 방화벽에서 막혀 있으면 시각을 맞추지 못한다.
+#10353 원격 데스크톱 프로토콜(RDP)이 쓰는 TCP 포트 번호를 숫자로 쓰시오.
+= 3389
+> 리눅스에서는 xrdp가 이 포트로 접속을 받는다. 인터넷에 그대로 열어 두지 않는다.
+#10354 권한이 rw-r--r--인 파일을 8진수 세 자리로 쓰시오.
+= 644
+> 소유자는 읽기와 쓰기, 나머지는 읽기만 할 수 있다.
+#10355 umask가 022일 때 새로 만든 디렉터리의 권한을 8진수 세 자리로 쓰시오.
+= 755
+> 디렉터리는 777에서 뺀다. 파일은 666에서 빼 644가 된다.
+#10356 디렉터리의 스티키 비트를 나타내는 8진수(네 자리 권한의 맨 앞 숫자)를 쓰시오.
+= 1
+> SUID는 4, SGID는 2다. /tmp의 권한은 1777이다.
+#10357 프로세스가 끝났지만 부모가 종료 상태를 거두지 않아 목록에 남아 있는 상태를 이르는 말을 쓰시오.
+= 좀비
+= 좀비 프로세스
+= 좀비프로세스
+= zombie
+> ps의 STAT에 Z로 나온다. 부모를 끝내면 systemd가 거두어 간다.
+#10358 무시하거나 잡을 수 없어 프로세스를 반드시 끝내는 시그널의 번호를 숫자로 쓰시오.
+= 9
+> SIGKILL이다. 정리할 틈을 주지 않으므로 15(SIGTERM)를 먼저 보낸다.
+#10359 서버의 열린 포트와 서비스 버전을 알아내는 데 쓰는, 포트 스캐너로 유명한 프로그램의 이름을 쓰시오.
+= nmap
+> 허락받은 서버에만 써야 한다.
+#10360 여러 대의 컴퓨터가 한 표적에 동시에 요청을 쏟아부어 서비스를 못 하게 하는 공격을 영어 약자로 쓰시오.
+= DDoS
+> 감염된 컴퓨터들의 모임을 봇넷이라고 한다.
+#10361 웹 입력란에 데이터베이스 명령을 끼워 넣어 자료를 빼내는 공격의 이름을 쓰시오.
+= SQL 인젝션
+= SQL Injection
+= SQL인젝션
+= SQL 삽입
+> 값을 따로 넘기는 준비된 문장(prepared statement)으로 막는다.
+#10362 시스템이 켜진 뒤의 평균 부하를 담고 있는 /proc 아래 파일의 절대 경로를 쓰시오.
+= /proc/loadavg
+> 1분, 5분, 15분 평균과 돌고 있는 프로세스의 수가 들어 있다.
+#10363 PID 1234인 프로세스를 실행한 명령줄이 담긴 파일의 절대 경로를 쓰시오.
+= /proc/1234/cmdline
+> 인수 사이가 널 문자로 나뉘어 있다. 연 파일은 /proc/1234/fd에 있다.
+#10364 커널이 지금 알고 있는 파일 시스템의 종류가 적힌 /proc 아래 파일의 절대 경로를 쓰시오.
+= /proc/filesystems
+> nodev가 붙은 것은 디스크가 필요 없는 파일 시스템이다.
+#10365 표준 오류를 버리려고 명령 뒤에 붙이는 표기를 쓰시오.
+= 2>/dev/null
+= 2> /dev/null
+> 정상 출력까지 버리려면 >/dev/null 2>&1로 쓴다.
+#10366 IPv6에서 자기 자신을 가리키는 루프백 주소를 가장 짧게 쓰시오.
+= ::1
+> IPv4의 127.0.0.1에 해당한다.
+#10367 IPv6 주소는 모두 몇 비트인지 숫자로 쓰시오.
+= 128
+> 16비트씩 여덟 묶음으로 나누어 16진수로 적는다.
+#10368 TCP에서 연결을 맺을 때 클라이언트가 가장 먼저 보내는 패킷의 플래그 이름을 쓰시오.
+= SYN
+= syn
+> 서버가 SYN+ACK로 답하고 클라이언트가 ACK를 보내면 연결된다.
+#10369 호스트 이름과 IP 주소를 직접 적어 DNS보다 먼저 찾게 하는 파일의 절대 경로를 쓰시오.
+= /etc/hosts
+> 먼저 찾는 순서는 /etc/nsswitch.conf의 hosts 줄에 있다.
+#10370 셸에서 없는 명령을 실행한 뒤 echo $?를 하면 나오는 숫자를 쓰시오.
+= 127
+> 파일은 찾았지만 실행할 권한이 없으면 126이다.
+#10371 KILL 시그널(9번)로 끝난 명령의 종료 코드를 셸에서 보면 나오는 숫자를 쓰시오.
+= 137
+> 128에 시그널 번호를 더한 값이다. 메모리 한도를 넘은 컨테이너에서도 자주 본다.
+#10372 존 파일에서 www가 web01의 별명이 되게 하는 레코드를 한 줄로 쓰시오. 이름은 www, web01만 적는다.
+= www IN CNAME web01
+= www CNAME web01
+> 끝에 점을 찍지 않으면 존의 도메인이 저절로 붙는다.
+#10374 역방향 존 0.168.192.in-addr.arpa에서 192.168.0.10의 이름이 web.example.com이라고 적는 레코드를 쓰시오.
+= 10 IN PTR web.example.com.
+= 10 PTR web.example.com.
+> 호스트 부분인 10만 적고, 이름은 끝에 점을 찍는다.
+#10375 sshd_config에서 kim과 lee만 로그인할 수 있게 하는 한 줄을 쓰시오.
+= AllowUsers kim lee
+> 여기에 없는 사용자는 비밀번호가 맞아도 들어올 수 없다. 그룹으로 정하려면 AllowGroups를 쓴다.
+#10376 sudoers에서 kim이 모든 곳에서 모든 사용자로 모든 명령을 쓸 수 있게 하는 한 줄을 ALL=(ALL)로 쓰시오.
+= kim ALL=(ALL) ALL
+> 앞의 ALL은 호스트, 괄호 안은 어떤 사용자로 실행할지, 마지막은 명령이다. visudo로 고친다.
+#10378 crontab에서 평일(월요일~금요일) 9시 정각마다 /opt/check.sh를 실행하는 한 줄을 요일을 숫자로 적어 쓰시오.
+= 0 9 * * 1-5 /opt/check.sh
+> 요일의 0과 7은 모두 일요일이다.
+#10379 crontab에서 10분마다 /opt/ping.sh를 실행하는 한 줄을 /로 쓰시오.
+= */10 * * * * /opt/ping.sh
+> 0,10,20,30,40,50으로 적은 것과 같다.
+#10380 /etc/crontab에서 매주 일요일 4시에 root로 /opt/clean.sh를 실행하는 한 줄을 요일을 0으로 적어 쓰시오.
+= 0 4 * * 0 root /opt/clean.sh
+> 시스템의 crontab에는 요일 뒤에 실행할 사용자를 적는다.
+#10381 rsyslog에서 cron 서비스의 모든 메시지를 /var/log/cron에 남기는 한 줄을 쓰시오.
+= cron.* /var/log/cron
+> 왼쪽은 어디서 온 것인지와 얼마나 급한지, 오른쪽은 남길 곳이다.
+#10382 rsyslog에서 인증 메시지(authpriv)를 모두 UDP로 192.168.0.5에 보내는 한 줄을 쓰시오.
+= authpriv.* @192.168.0.5
+= authpriv.* @192.168.0.5:514
+> TCP로 보내려면 골뱅이를 두 개 적는다.
+#10383 httpd.conf에서 웹 문서의 디렉터리를 /srv/www로 정하는 지시어를 한 줄로 쓰시오.
+= DocumentRoot "/srv/www"
+= DocumentRoot /srv/www
+> 이 디렉터리에 대한 <Directory> 설정과 SELinux 문맥도 함께 맞춘다.
+#10384 smb.conf의 공유 설정에서 폴더의 경로를 /srv/share로 정하는 한 줄을 쓰시오.
+= path = /srv/share
+= path=/srv/share
+> 리눅스 쪽의 권한도 맞아야 쓸 수 있다.
+#10385 smb.conf의 공유 설정에서 kim과 dev 그룹만 들어올 수 있게 하는 한 줄을 valid users로 쓰시오. 그룹은 @로 적는다.
+= valid users = kim, @dev
+= valid users = kim @dev
+= valid users = kim,@dev
+> 그룹 앞에는 @나 +를 붙인다.
+#10386 /etc/fstab에서 NFS 서버 192.168.0.10의 /share를 /mnt/share에 기본 옵션으로 붙이는 한 줄을 쓰시오. 종류는 nfs, 덤프와 검사는 0으로 한다.
+= 192.168.0.10:/share /mnt/share nfs defaults 0 0
+> 서버가 꺼져 있어도 부팅이 멈추지 않게 nofail이나 _netdev를 더하기도 한다.
+#10387 systemd 유닛 파일의 [Service]에서 /opt/app/run.sh를 실행하게 하는 한 줄을 쓰시오.
+= ExecStart=/opt/app/run.sh
+> 절대 경로로 적는다. 고친 뒤 systemctl daemon-reload를 한다.
+#10388 Dockerfile에서 rockylinux:9 이미지를 바탕으로 삼는 한 줄을 쓰시오.
+= FROM rockylinux:9
+> 맨 처음에 적는 명령이다.
+#10389 Dockerfile에서 현재 디렉터리의 app.py를 이미지의 /app/에 넣는 한 줄을 COPY로 쓰시오.
+= COPY app.py /app/
+> ADD는 묶음을 풀거나 주소에서 받는 기능까지 있어, 단순한 복사에는 COPY를 권한다.
+#10390 로그인할 때마다 PATH에 /opt/bin을 뒤에 더하려고 ~/.bash_profile에 적는 한 줄을 export로 쓰시오.
+= export PATH=$PATH:/opt/bin
+= export PATH="$PATH:/opt/bin"
+= export PATH=${PATH}:/opt/bin
+> $PATH를 빠뜨리면 원래의 경로가 사라져 ls 같은 명령도 찾지 못한다.
+@작업형: 순서대로 써넣기
+#301 (디스크 추가 1) /dev/sdb1을 물리 볼륨으로 만드는 명령을 쓰시오.
+= pvcreate /dev/sdb1
+> LVM은 물리 볼륨, 볼륨 그룹, 논리 볼륨 순서로 만든다.
+#302 (디스크 추가 2) /dev/sdb1로 datavg라는 볼륨 그룹을 만드는 명령을 쓰시오.
+= vgcreate datavg /dev/sdb1
+> 볼륨 그룹 이름을 먼저, 물리 볼륨을 뒤에 쓴다.
+#303 (디스크 추가 3) datavg에서 5GB짜리 논리 볼륨 homelv를 만드는 명령을 쓰시오.
+= lvcreate -L 5G -n homelv datavg
+= lvcreate -n homelv -L 5G datavg
+= lvcreate -L 5g -n homelv datavg
+= lvcreate --size 5G --name homelv datavg
+> -L은 크기, -n은 이름이다. 남은 공간을 모두 쓰려면 -l 100%FREE를 쓴다.
+#304 (디스크 추가 4) /dev/datavg/homelv에 XFS 파일 시스템을 만드는 명령을 쓰시오.
+= mkfs.xfs /dev/datavg/homelv
+= mkfs -t xfs /dev/datavg/homelv
+> 파일 시스템을 만들면 원래 있던 내용은 사라진다.
+#305 (디스크 추가 5) /dev/datavg/homelv를 /home2에 부팅할 때 자동으로 마운트하는 /etc/fstab 한 줄을 쓰시오. 종류는 xfs, 옵션은 defaults, 뒤의 두 값은 0으로 한다.
+= /dev/datavg/homelv /home2 xfs defaults 0 0
+= /dev/mapper/datavg-homelv /home2 xfs defaults 0 0
+> 고친 뒤 mount -a로 오류가 없는지 꼭 확인한다. 잘못 쓰면 부팅이 안 될 수 있다.
+#306 (방화벽 1) iptables에서 들어오는 패킷의 기본 정책을 모두 버리는 것으로 바꾸는 명령을 쓰시오.
+= iptables -P INPUT DROP
+> 원격으로 접속해 있을 때는 SSH를 허용하는 규칙을 먼저 넣어야 끊기지 않는다.
+#307 (방화벽 2) 192.168.0.0/24에서 오는 TCP 22번 접속을 허용하는 규칙을 INPUT 사슬의 끝에 더하는 iptables 명령을 쓰시오. 출발지, 프로토콜, 포트, 동작 순서로 쓴다.
+= iptables -A INPUT -s 192.168.0.0/24 -p tcp --dport 22 -j ACCEPT
+> 서버로 들어오는 접속이라 목적지 포트를 --dport로 쓴다.
+#308 (백업 1) /home을 전체 백업해 /backup/home.tar.gz로 묶는 tar 명령을 쓰시오. 옵션은 gzip, 만들기, 자세히, 파일 순서로 붙여 쓴다.
+= tar zcvf /backup/home.tar.gz /home
+= tar -zcvf /backup/home.tar.gz /home
+= tar czvf /backup/home.tar.gz /home
+= tar -czvf /backup/home.tar.gz /home
+> z는 gzip, c는 만들기, v는 자세히, f는 파일 이름이다. f 바로 뒤에는 파일 이름이 와야 한다.
+#309 (LVM 늘리기 1) 새 물리 볼륨 /dev/sdc1을 볼륨 그룹 datavg에 더하는 명령을 쓰시오.
+= vgextend datavg /dev/sdc1
+> 먼저 pvcreate /dev/sdc1을 해 두는 것이 원칙이지만 vgextend가 대신 해 주기도 한다.
+#310 (LVM 늘리기 2) 논리 볼륨 /dev/datavg/homelv를 2GB 늘리는 명령을 쓰시오.
+= lvextend -L +2G /dev/datavg/homelv
+= lvextend -L+2G /dev/datavg/homelv
+> +를 빠뜨리면 전체 크기를 2GB로 하라는 뜻이 된다.
+#311 (LVM 늘리기 3) /home2에 마운트한 XFS 파일 시스템을 늘어난 크기에 맞추는 명령을 쓰시오.
+= xfs_growfs /home2
+> ext4라면 resize2fs /dev/datavg/homelv를 쓴다. XFS는 줄일 수 없다.
+#312 (RAID 1) /dev/sdb1과 /dev/sdc1로 RAID 1 장치 /dev/md0을 만드는 mdadm 명령을 쓰시오.
+= mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1
+= mdadm -C /dev/md0 -l 1 -n 2 /dev/sdb1 /dev/sdc1
+= mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1 --verbose
+= mdadm -C /dev/md0 -l1 -n2 /dev/sdb1 /dev/sdc1
+> 진행 상황은 cat /proc/mdstat으로 본다.
+#313 (RAID 2) 만든 /dev/md0의 자세한 상태를 보는 mdadm 명령을 쓰시오.
+= mdadm --detail /dev/md0
+= mdadm -D /dev/md0
+> 여기서 나온 내용을 /etc/mdadm.conf에 적어 두면 부팅할 때 같은 이름으로 묶인다.
+#314 (SSH 키 1) RSA 방식으로 4096비트 열쇠를 만드는 ssh-keygen 명령을 쓰시오.
+= ssh-keygen -t rsa -b 4096
+= ssh-keygen -b 4096 -t rsa
+> -t는 종류, -b는 길이다. 요즘은 짧고 빠른 ed25519도 많이 쓴다.
+#315 (SSH 키 2) 만든 공개키를 192.168.0.10 서버의 kim 계정에 등록하는 명령을 쓰시오.
+= ssh-copy-id kim@192.168.0.10
+> 서버의 ~/.ssh/authorized_keys에 더해진다.
+#316 (방화벽 3) iptables에서 이미 맺어진 연결을 허용하는 규칙을 INPUT 체인 끝에 더하는 명령을 conntrack 모듈로 쓰시오.
+= iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+= iptables -A INPUT -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+> 예전에는 -m state --state를 썼다.
+#317 (방화벽 4) iptables에서 192.168.0.5가 보내는 모든 패킷을 응답 없이 버리는 규칙을 INPUT 체인의 맨 앞에 넣는 명령을 쓰시오.
+= iptables -I INPUT -s 192.168.0.5 -j DROP
+= iptables -I INPUT 1 -s 192.168.0.5 -j DROP
+> -A로 끝에 더하면 앞에서 먼저 허용된 패킷은 막지 못한다.
+#318 (공유기 만들기 1) 내부망의 패킷이 ens160으로 나갈 때 출발지를 이 서버의 주소로 바꾸는 iptables 명령을 MASQUERADE로 쓰시오.
+= iptables -t nat -A POSTROUTING -o ens160 -j MASQUERADE
+> 공인 IP가 바뀌는 환경에 알맞다. net.ipv4.ip_forward도 1이어야 한다.
+#319 (DNS 1) named.conf의 문법을 검사하는 명령을 쓰시오.
+= named-checkconf
+= named-checkconf /etc/named.conf
+> 문제가 없으면 아무것도 나오지 않는다.
+#320 (DNS 2) named를 끝내지 않고 바뀐 존 파일을 다시 읽게 하는 명령을 쓰시오.
+= rndc reload
+= systemctl reload named
+> 먼저 존 파일의 Serial을 늘렸는지 확인한다.
+#321 (백업 2) /home을 스냅숏 파일 /backup/home.snar를 써서 증분 백업으로 /backup/home1.tar.gz에 묶는 tar 명령을 쓰시오.
+= tar -g /backup/home.snar -czf /backup/home1.tar.gz /home
+= tar -czf /backup/home1.tar.gz -g /backup/home.snar /home
+= tar --listed-incremental=/backup/home.snar -czf /backup/home1.tar.gz /home
+= tar -czvf /backup/home1.tar.gz -g /backup/home.snar /home
+= tar -g /backup/home.snar -czvf /backup/home1.tar.gz /home
+> 스냅숏 파일이 없으면 전체 백업이 되고, 있으면 그 뒤에 바뀐 것만 묶는다.
+#322 (복구) /backup/home.tar.gz를 / 아래에 푸는 tar 명령을 쓰시오.
+= tar -xzf /backup/home.tar.gz -C /
+= tar -xzvf /backup/home.tar.gz -C /
+= tar xzf /backup/home.tar.gz -C /
+= tar xzvf /backup/home.tar.gz -C /
+> -C는 풀기 전에 그 디렉터리로 옮긴다. 묶을 때 맨 앞의 /가 빠지므로 -C /가 필요하다.
+#323 (ext4 디스크 1) 새 디스크 /dev/sdb에 파티션을 나누려고 fdisk를 여는 명령을 쓰시오.
+= fdisk /dev/sdb
+> n으로 새 파티션을 만들고, t로 종류를 바꾸고, w로 저장한다. q는 저장하지 않고 나간다.
+#324 (ext4 디스크 2) 만든 /dev/sdb1을 ext4로 만드는 명령을 쓰시오.
+= mkfs.ext4 /dev/sdb1
+= mkfs -t ext4 /dev/sdb1
+= mke2fs -t ext4 /dev/sdb1
+> mke2fs -j는 ext3을 만든다.
+#325 (ext4 디스크 3) /dev/sdb1을 /data에 마운트하는 명령을 쓰시오.
+= mount /dev/sdb1 /data
+= mount -t ext4 /dev/sdb1 /data
+> /data 디렉터리를 먼저 만들어 두어야 한다. 재부팅 뒤에도 유지하려면 /etc/fstab에 적는다.
+#326 (ext4 디스크 4) /etc/fstab에 적을 /dev/sdb1의 UUID를 확인하는 명령을 쓰시오.
+= blkid /dev/sdb1
+= blkid
+= lsblk -f
+= lsblk -f /dev/sdb1
+> 디스크를 꽂는 순서가 바뀌어도 UUID는 그대로다.
+#327 (웹 서버 1) httpd 설정 파일의 문법을 검사하는 명령을 쓰시오.
+= httpd -t
+= apachectl configtest
+= apachectl -t
+> Syntax OK가 나오면 된다. 다시 시작하기 전에 꼭 확인한다.
+#328 (웹 서버 2) firewalld에서 http 서비스를 영구적으로 허용하는 명령을 쓰시오.
+= firewall-cmd --permanent --add-service=http
+= firewall-cmd --add-service=http --permanent
+> 이어서 firewall-cmd --reload를 실행해야 바로 적용된다.
+#329 (웹 서버 3) firewalld의 영구 설정을 지금 적용하는 명령을 쓰시오.
+= firewall-cmd --reload
+> 저장하지 않은 임시 규칙은 이때 사라진다.
+#331 (NFS) 클라이언트에서 192.168.0.10의 /data를 /mnt/data에 마운트하는 명령을 쓰시오.
+= mount -t nfs 192.168.0.10:/data /mnt/data
+= mount 192.168.0.10:/data /mnt/data
+> 서버와 경로 사이에 콜론을 쓴다. 자동으로 마운트하려면 /etc/fstab에 _netdev와 함께 적는다.
+#332 (커널 1) 커널 소스에서 글자로 된 화면으로 설정을 고르는 make 명령을 쓰시오.
+= make menuconfig
+> ncurses 개발 패키지가 있어야 한다. 지금 쓰는 설정을 이어받으려면 make oldconfig를 쓴다.
+#333 (커널 2) 컴파일한 커널 모듈을 /lib/modules 아래에 설치하는 make 명령을 쓰시오.
+= make modules_install
+> 이어서 make install로 커널 이미지를 /boot에 넣고 부트로더에 등록한다.
+#334 (자동 백업) 매일 새벽 2시 30분에 /root/backup.sh를 실행하는 crontab 한 줄을 쓰시오.
+= 30 2 * * * /root/backup.sh
+= 30 02 * * * /root/backup.sh
+> 앞에서부터 분, 시다. 스크립트에 실행 권한이 있어야 한다.
+#335 (사용자 만들기 1) 그룹 dev를 GID 2000으로 만드는 명령을 쓰시오.
+= groupadd -g 2000 dev
+> 확인은 getent group dev로 한다.
+#336 (사용자 만들기 2) 주 그룹이 dev이고 홈 디렉터리가 /home/web인 사용자 web을 만드는 명령을 쓰시오.
+= useradd -g dev -d /home/web web
+= useradd -d /home/web -g dev web
+> -m을 함께 쓰면 홈 디렉터리를 꼭 만든다. RHEL 계열은 기본으로 만든다.
+#337 (사용자 만들기 3) 사용자 web의 비밀번호를 정하는 명령을 쓰시오.
+= passwd web
+> 화면에 글자가 보이지 않는 것이 정상이다.
+#338 (공유 디렉터리 1) /share의 소유 그룹을 dev로 바꾸는 명령을 쓰시오.
+= chgrp dev /share
+= chown :dev /share
+> 하위까지 모두 바꾸려면 -R을 더한다.
+#339 (공유 디렉터리 2) /share를 소유자와 그룹은 모두 할 수 있고 나머지는 아무것도 못 하며 Set-GID가 걸리게 하는 chmod 명령을 8진수로 쓰시오.
+= chmod 2770 /share
+> 앞의 2가 Set-GID다. 새로 만든 파일이 dev 그룹을 따라간다.
+#340 (스왑 파일 1) dd로 1MB 블록 1024개를 0으로 채워 /swapfile을 만드는 명령을 쓰시오.
+= dd if=/dev/zero of=/swapfile bs=1M count=1024
+> 1GB 크기의 파일이 된다.
+#341 (스왑 파일 2) /swapfile을 소유자만 읽고 쓸 수 있게 하는 chmod 명령을 8진수로 쓰시오.
+= chmod 600 /swapfile
+= chmod 0600 /swapfile
+> 다른 사용자가 메모리에서 옮겨진 내용을 읽지 못하게 한다. 이어서 mkswap을 한다.
+#342 (스왑 파일 3) 준비된 /swapfile을 스왑으로 켜는 명령을 쓰시오.
+= swapon /swapfile
+> 확인은 swapon --show나 free로 한다.
+#343 (네트워크 1) nmcli로 연결 ens160의 IPv4 주소를 192.168.0.50/24로 바꾸는 명령을 쓰시오.
+= nmcli con mod ens160 ipv4.addresses 192.168.0.50/24
+= nmcli connection modify ens160 ipv4.addresses 192.168.0.50/24
+= nmcli c mod ens160 ipv4.addresses 192.168.0.50/24
+> 직접 정한 주소를 쓰려면 ipv4.method도 manual로 바꾼다.
+#344 (네트워크 2) nmcli로 바꾼 연결 ens160을 다시 켜 적용하는 명령을 쓰시오.
+= nmcli con up ens160
+= nmcli connection up ens160
+= nmcli c up ens160
+> 원격으로 접속해 있다면 주소가 바뀌면서 끊어질 수 있다.
+#345 (메일 별칭 1) /etc/aliases를 고친 뒤 데이터베이스에 반영하는 명령을 쓰시오.
+= newaliases
+= sendmail -bi
+> /etc/aliases.db를 새로 만든다.
+#346 (메일 별칭 2) 아직 나가지 못하고 쌓인 메일이 있는지 확인하는 명령을 쓰시오.
+= mailq
+= sendmail -bp
+> postfix에서는 postqueue -p도 같다.
+#347 (자료 옮기기 1) /data를 묶어 압축 파일 data.tar.gz로 만드는 tar 명령을 쓰시오.
+= tar -czf data.tar.gz /data
+= tar czf data.tar.gz /data
+= tar -zcf data.tar.gz /data
+= tar zcf data.tar.gz /data
+= tar -cvzf data.tar.gz /data
+= tar -czvf data.tar.gz /data
+= tar -zcvf data.tar.gz /data
+= tar cvzf data.tar.gz /data
+= tar czvf data.tar.gz /data
+= tar zcvf data.tar.gz /data
+> -f 바로 뒤에 파일 이름이 와야 한다.
+#348 (자료 옮기기 2) data.tar.gz를 192.168.0.10 서버의 /backup에 kim 계정으로 복사하는 scp 명령을 쓰시오.
+= scp data.tar.gz kim@192.168.0.10:/backup
+= scp data.tar.gz kim@192.168.0.10:/backup/
+> 서버와 경로 사이에 콜론을 쓴다. 포트가 다르면 대문자 -P로 정한다.
+#349 (LVM 스냅숏) datavg의 논리 볼륨 homelv의 스냅숏을 1GB 크기의 homesnap으로 만드는 명령을 쓰시오.
+= lvcreate -s -L 1G -n homesnap /dev/datavg/homelv
+= lvcreate -L 1G -s -n homesnap /dev/datavg/homelv
+= lvcreate -s -n homesnap -L 1G /dev/datavg/homelv
+> 만든 순간의 상태를 백업할 수 있다. 바뀐 양이 1GB를 넘으면 스냅숏을 쓸 수 없게 된다.
+#350 (컨테이너 1) nginx 이미지를 내려받는 docker 명령을 쓰시오.
+= docker pull nginx
+= docker pull nginx:latest
+= docker image pull nginx
+> 태그를 적지 않으면 latest를 받는다.
+#351 (컨테이너 2) 돌고 있는 컨테이너 web을 멈추는 docker 명령을 쓰시오.
+= docker stop web
+= docker container stop web
+> 지우려면 멈춘 다음 docker rm web을 한다.
+#352 (서비스 만들기 1) /etc/systemd/system/myapp.service를 새로 만든 뒤 systemd가 읽게 하는 명령을 쓰시오.
+= systemctl daemon-reload
+> 고칠 때마다 해야 한다.
+#353 (서비스 만들기 2) myapp이 시작되지 않는다. 이 서비스의 저널만 보는 명령을 쓰시오.
+= journalctl -u myapp
+= journalctl -u myapp.service
+= journalctl -xeu myapp
+> -f를 더하면 새로 쌓이는 내용을 이어서 본다.
+#354 (SELinux 1) /web과 그 아래의 기본 문맥을 httpd_sys_content_t로 정하는 규칙을 더하는 semanage 명령을 쓰시오. 경로는 "/web(/.*)?"로 적는다.
+= semanage fcontext -a -t httpd_sys_content_t "/web(/.*)?"
+= semanage fcontext -a -t httpd_sys_content_t '/web(/.*)?'
+> 규칙만 더한 것이라 파일에는 아직 적용되지 않았다.
+#355 (SELinux 2) 더한 규칙을 /web 아래의 파일에 하위까지 자세히 보여 주며 적용하는 명령을 쓰시오.
+= restorecon -Rv /web
+= restorecon -vR /web
+= restorecon -R -v /web
+= restorecon -rv /web
+= restorecon -r -v /web
+= restorecon -v -R /web
+> ls -Z로 바뀐 문맥을 확인한다.
+#356 (RAID 고치기 1) /dev/md0에서 고장 난 /dev/sdb1을 고장으로 표시하는 mdadm 명령을 쓰시오.
+= mdadm /dev/md0 --fail /dev/sdb1
+= mdadm /dev/md0 -f /dev/sdb1
+= mdadm --manage /dev/md0 --fail /dev/sdb1
+> 표시해야 배열에서 뺄 수 있다.
+#357 (RAID 고치기 2) 고장으로 표시한 /dev/sdb1을 /dev/md0에서 빼는 mdadm 명령을 쓰시오.
+= mdadm /dev/md0 --remove /dev/sdb1
+= mdadm /dev/md0 -r /dev/sdb1
+= mdadm --manage /dev/md0 --remove /dev/sdb1
+> 그런 다음 디스크를 바꾼다.
+#358 (RAID 고치기 3) 새 디스크의 /dev/sdd1을 /dev/md0에 더하는 mdadm 명령을 쓰시오.
+= mdadm /dev/md0 --add /dev/sdd1
+= mdadm /dev/md0 -a /dev/sdd1
+= mdadm --manage /dev/md0 --add /dev/sdd1
+> 다시 맞추는 진행률은 /proc/mdstat에서 본다.
+#359 (공유 폴더 1) NFS 서버의 /etc/exports에 /work를 192.168.0.0/24에 읽기와 쓰기, 동기 방식으로 내보내는 한 줄을 쓰시오. 옵션은 rw, sync 순서로 쓴다.
+= /work 192.168.0.0/24(rw,sync)
+> 주소와 괄호 사이에 빈칸이 있으면 뜻이 달라진다.
+#361 (공유 폴더 2) firewalld에서 nfs 서비스를 재부팅 뒤에도 허용하게 더하는 명령을 쓰시오.
+= firewall-cmd --permanent --add-service=nfs
+= firewall-cmd --add-service=nfs --permanent
+> 이어서 firewall-cmd --reload를 해야 지금 적용된다.
+#363 (삼바) 공유 //192.168.0.10/team을 lee 계정으로 /mnt/team에 마운트하는 명령을 쓰시오.
+= mount -t cifs -o username=lee //192.168.0.10/team /mnt/team
+= mount -t cifs //192.168.0.10/team /mnt/team -o username=lee
+= mount -t cifs -o user=lee //192.168.0.10/team /mnt/team
+= mount -t cifs //192.168.0.10/team /mnt/team -o user=lee
+> 비밀번호는 명령에 적지 말고 물어볼 때 넣는다.
+#364 (디스크 빼기 1) /mnt/usb에 마운트한 USB 메모리의 마운트를 푸는 명령을 쓰시오.
+= umount /mnt/usb
+> umount에는 n이 없다. 쓰는 중이면 "target is busy"가 나온다.
+#365 (디스크 빼기 2) 볼륨 그룹 datavg에서 비어 있는 물리 볼륨 /dev/sdb1을 빼는 명령을 쓰시오.
+= vgreduce datavg /dev/sdb1
+> 자료가 있으면 먼저 pvmove로 옮긴다.
+#366 (디스크 빼기 3) 볼륨 그룹에서 뺀 /dev/sdb1의 물리 볼륨 표시를 지우는 명령을 쓰시오.
+= pvremove /dev/sdb1
+> 이제 다른 용도로 쓸 수 있다.
+#367 (소스 설치 1) 내려받은 tool-1.0.tar.gz를 /usr/local/src에 푸는 tar 명령을 -xzf와 -C로 쓰시오.
+= tar -xzf tool-1.0.tar.gz -C /usr/local/src
+= tar xzf tool-1.0.tar.gz -C /usr/local/src
+> -C 다음의 디렉터리는 미리 있어야 한다.
+#368 (소스 설치 2) 소스 디렉터리에서 /opt/tool에 설치되도록 configure를 실행하는 명령을 쓰시오.
+= ./configure --prefix=/opt/tool
+> 필요한 도구가 있는지 확인하고 Makefile을 만든다.
+#369 (소스 설치 3) make로 컴파일한 뒤 파일을 정한 디렉터리에 복사하는 명령을 쓰시오.
+= make install
+> 시스템 디렉터리에 설치한다면 관리자 권한이 필요하다.
+#370 (쿼터 1) /home에 사용자 쿼터를 쓰려고 ext4의 fstab 옵션을 고쳤다. 재부팅하지 않고 /home을 다시 마운트하는 명령을 쓰시오.
+= mount -o remount /home
+> fstab에 적은 usrquota 옵션이 적용된다.
+#371 (쿼터 2) /home의 사용자 쿼터 자료 파일을 새로 만드는 quotacheck 명령을 -cu 옵션으로 쓰시오.
+= quotacheck -cu /home
+= quotacheck -uc /home
+= quotacheck -c -u /home
+> aquota.user 파일이 만들어진다.
+#372 (쿼터 3) /home의 쿼터를 켜는 명령을 쓰시오.
+= quotaon /home
+= quotaon -u /home
+> 끌 때는 quotaoff를 쓴다.
+#373 (가상 호스트 1) httpd에서 80번 포트로 오는 모든 주소의 가상 호스트를 시작하는 여는 태그를 쓰시오.
+= <VirtualHost *:80>
+> 끝은 </VirtualHost>로 닫는다.
+#374 (가상 호스트 2) 가상 호스트의 이름을 www.example.com으로 정하는 한 줄을 쓰시오.
+= ServerName www.example.com
+> 별명을 더하려면 ServerAlias를 쓴다.
+#375 (가상 호스트 3) 이 사이트의 파일이 /srv/www/example에 있음을 적는 한 줄을 쓰시오.
+= DocumentRoot /srv/www/example
+= DocumentRoot "/srv/www/example"
+> <Directory "/srv/www/example">에 Require all granted도 있어야 한다.
+#376 (가상 호스트 4) 어떤 가상 호스트가 어떻게 읽혔는지 확인하는 httpd 명령을 쓰시오.
+= httpd -S
+= apachectl -S
+= httpd -t -D DUMP_VHOSTS
+> 첫 번째로 나온 것이 기본 가상 호스트다.
+#377 (DHCP 서버 1) dhcpd.conf에서 192.168.0.0/24 네트워크의 블록을 여는 부분(여는 중괄호까지)을 쓰시오.
+= subnet 192.168.0.0 netmask 255.255.255.0 {
+> 서버의 네트워크 카드가 속한 네트워크는 꼭 하나 적혀 있어야 한다.
+#379 (DHCP 서버 2) 클라이언트에게 DNS 서버 8.8.8.8을 알려 주는 설정을 세미콜론까지 쓰시오.
+= option domain-name-servers 8.8.8.8;
+> 게이트웨이는 option routers로 알려 준다.
+#380 (DHCP 서버 3) 기본으로 600초 동안 빌려 주는 설정을 세미콜론까지 쓰시오.
+= default-lease-time 600;
+> 가장 길게 빌릴 수 있는 시간은 max-lease-time으로 정한다.
+#381 (DHCP 서버 4) dhcpd를 지금 시작하면서 부팅할 때도 시작되게 하는 명령을 쓰시오.
+= systemctl enable --now dhcpd
+= systemctl --now enable dhcpd
+= systemctl enable --now dhcpd.service
+> 시작되지 않으면 journalctl -u dhcpd로 까닭을 본다.
+#382 (로그 서버 1) 보내는 쪽의 rsyslog.conf에서 모든 로그를 192.168.0.20에 TCP 514번으로 보내는 한 줄을 쓰시오.
+= *.* @@192.168.0.20:514
+= *.* @@192.168.0.20
+> @가 하나면 UDP, 두 개면 TCP다.
+#383 (로그 서버 2) 받는 쪽의 rsyslog.conf에서 TCP 수신 모듈 imtcp를 읽어 들이는 한 줄을 module( ) 형식으로 쓰시오.
+= module(load="imtcp")
+> 이어서 input(type="imtcp" port="514")를 적는다.
+#384 (로그 서버 3) 받는 쪽의 방화벽에서 514번 TCP 포트를 영구적으로 여는 firewall-cmd 명령을 쓰시오.
+= firewall-cmd --permanent --add-port=514/tcp
+= firewall-cmd --add-port=514/tcp --permanent
+> 이어서 firewall-cmd --reload를 한다.
+#385 (로그 서버 4) 보내는 쪽에서 test라는 글을 로그로 남겨 잘 가는지 시험하는 명령을 쓰시오.
+= logger test
+= logger "test"
+= logger 'test'
+> 받는 쪽에서 tail -f /var/log/messages로 도착하는지 본다.
+#386 (디스크 암호화 1) /dev/sdb1을 LUKS로 암호화하는 명령을 쓰시오.
+= cryptsetup luksFormat /dev/sdb1
+> 원래 있던 자료는 모두 사라진다. YES를 대문자로 입력해야 진행된다.
+#387 (디스크 암호화 2) 암호화한 /dev/sdb1을 secret이라는 이름으로 여는 명령을 쓰시오.
+= cryptsetup open /dev/sdb1 secret
+= cryptsetup luksOpen /dev/sdb1 secret
+= cryptsetup open --type luks /dev/sdb1 secret
+> 열면 /dev/mapper/secret이 생긴다.
+#388 (디스크 암호화 3) 연 장치 secret에 XFS 파일 시스템을 만드는 명령을 쓰시오.
+= mkfs.xfs /dev/mapper/secret
+= mkfs -t xfs /dev/mapper/secret
+> /dev/sdb1에 직접 만들면 암호화한 내용이 깨진다.
+#389 (디스크 암호화 4) 마운트를 푼 다음 secret을 닫는 명령을 쓰시오.
+= cryptsetup close secret
+= cryptsetup luksClose secret
+> 닫으면 비밀번호 없이는 내용을 볼 수 없다.
+#390 (존 만들기 1) 존 파일에서 레코드의 기본 TTL을 86400으로 정하는 첫 줄을 쓰시오.
+= $TTL 86400
+> 1D로도 적을 수 있다.
+#391 (존 만들기 2) 도메인 example.com 자체의 네임 서버가 ns1.example.com임을 @로 시작하는 한 줄로 쓰시오.
+= @ IN NS ns1.example.com.
+> 끝에 점을 빼면 뒤에 존 이름이 한 번 더 붙는다.
+#394 (존 만들기 3) 이 서버(127.0.0.1)에 www.example.com을 직접 물어 확인하는 dig 명령을 쓰시오.
+= dig @127.0.0.1 www.example.com
+= dig @localhost www.example.com
+= dig www.example.com @127.0.0.1
+> ANSWER SECTION에 주소가 나오면 된다.
+#395 (가상 머신 1) 크기가 20GB인 qcow2 디스크 이미지 vm1.qcow2를 만드는 qemu-img 명령을 쓰시오.
+= qemu-img create -f qcow2 vm1.qcow2 20G
+> 처음에는 거의 자리를 차지하지 않고 쓰는 만큼 커진다.
+#396 (가상 머신 2) 등록된 가상 머신 vm1을 시작하는 virsh 명령을 쓰시오.
+= virsh start vm1
+> 상태는 virsh list --all로 확인한다.
+#397 (가상 머신 3) vm1의 설정 XML을 편집기로 고치는 virsh 명령을 쓰시오.
+= virsh edit vm1
+> 바뀐 내용은 가상 머신을 껐다 켜야 적용되는 것이 많다.
+#398 (가상 머신 4) vm1의 설정을 /root/vm1.xml 파일로 저장하는 명령을 쓰시오.
+= virsh dumpxml vm1 > /root/vm1.xml
+= virsh dumpxml vm1 >/root/vm1.xml
+> 디스크 이미지와 이 파일이 있으면 다른 호스트에서 virsh define으로 등록할 수 있다.
+#400 (시간 맞추기 1) chrony가 쓰고 있는 시간 서버와 상태를 보는 명령을 쓰시오.
+= chronyc sources
+= chronyc sources -v
+> 앞에 *가 붙은 것이 지금 맞추고 있는 서버다.
+#401 (시간 맞추기 2) 크게 어긋난 시각을 천천히 맞추지 않고 곧바로 맞추게 하는 chronyc 명령을 쓰시오.
+= chronyc makestep
+= chronyc -a makestep
+> 데이터베이스처럼 시각에 민감한 서비스가 돌고 있으면 조심한다.
+#402 (원격 백업 1) /data의 내용을 권한과 시각을 지키고 압축해 192.168.0.30의 /backup으로 보내는 rsync 명령을 쓰시오. 옵션은 -avz, 사용자는 root로 하고 원본 끝에 /를 붙인다.
+= rsync -avz /data/ root@192.168.0.30:/backup
+= rsync -avz /data/ root@192.168.0.30:/backup/
+> 원본 끝의 /가 있으면 data 디렉터리 자체가 아니라 그 안의 내용만 보낸다.
+#403 (원격 백업 2) 비밀번호를 묻지 않게 내 공개키를 192.168.0.30의 root에 등록하는 명령을 쓰시오.
+= ssh-copy-id root@192.168.0.30
+> 상대의 ~/.ssh/authorized_keys에 더해진다.
+#405 (자동 마운트) /etc/fstab에 192.168.0.10:/work를 /mnt/work에 nfs로, 옵션 defaults, 덤프와 검사 0으로 적는 한 줄을 쓰시오.
+= 192.168.0.10:/work /mnt/work nfs defaults 0 0
+> 네트워크가 켜진 뒤에 마운트하게 하려면 옵션에 _netdev를 더한다.
+#408 (방화벽 규칙 1) 루프백 인터페이스 lo로 들어오는 것을 모두 받아들이는 규칙을 INPUT 끝에 더하시오.
+= iptables -A INPUT -i lo -j ACCEPT
+> 같은 컴퓨터 안의 프로그램끼리 통신할 때 쓴다.
+#409 (방화벽 규칙 2) TCP 443번 포트로 오는 접속을 받아들이는 규칙을 INPUT 끝에 더하시오.
+= iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+> --dport는 -p tcp나 -p udp와 함께 써야 한다.
+#411 (저장소 만들기 1) /srv/repo의 rpm 파일들로 저장소 정보를 만드는 명령을 쓰시오.
+= createrepo /srv/repo
+= createrepo_c /srv/repo
+> repodata 디렉터리가 만들어진다.
+#412 (저장소 만들기 2) .repo 파일에서 저장소의 위치가 이 컴퓨터의 /srv/repo임을 적는 한 줄을 쓰시오.
+= baseurl=file:///srv/repo
+= baseurl=file:///srv/repo/
+> file:// 다음에 절대 경로의 /가 이어져 빗금이 세 개다.
+#413 (저장소 만들기 3) dnf가 저장해 둔 저장소 정보를 모두 지우는 명령을 쓰시오.
+= dnf clean all
+> 다음에 dnf를 쓰면 정보를 새로 받는다.
+#414 (디스크 파티션 1) /dev/sdb에 GPT 파티션 표를 만드는 parted 명령을 한 줄로 쓰시오.
+= parted /dev/sdb mklabel gpt
+= parted -s /dev/sdb mklabel gpt
+> 원래 있던 파티션 정보가 사라지므로 디스크 이름을 꼭 확인한다.
+#415 (디스크 파티션 2) 커널이 바뀐 /dev/sdb의 파티션 표를 다시 읽게 하는 명령을 쓰시오.
+= partprobe /dev/sdb
+= partprobe
+> 재부팅하지 않아도 새 파티션이 /dev에 나타난다.
+#417 (sudo 1) sudoers를 문법 검사와 함께 안전하게 고치는 명령을 쓰시오.
+= visudo
+> 문법이 틀리면 저장하기 전에 알려 준다.
+#418 (sudo 2) 그룹 ops가 모든 컴퓨터에서 모든 사용자의 권한으로 모든 명령을 쓰게 하는 sudoers의 한 줄을 쓰시오.
+= %ops ALL=(ALL) ALL
+= %ops ALL=(ALL:ALL) ALL
+> 그룹 이름 앞에는 %를 붙인다.
+#419 (sudo 3) 내가 sudo로 쓸 수 있는 명령의 목록을 보는 명령을 쓰시오.
+= sudo -l
+= sudo --list
+> 다른 사용자의 것은 관리자가 sudo -l -U kim으로 본다.
+#420 (부팅 설정 1) /etc/default/grub을 고친 다음 /boot/grub2/grub.cfg를 다시 만드는 명령을 쓰시오.
+= grub2-mkconfig -o /boot/grub2/grub.cfg
+> 데비안 계열은 update-grub을 쓴다.
+#421 (부팅 설정 2) 지금 실행 중인 커널의 버전을 보는 명령을 쓰시오.
+= uname -r
+> uname -a는 모든 정보를 보여 준다.
+#422 (NIS 1) NIS 도메인 이름을 study로 지금 바로 정하는 명령을 쓰시오.
+= nisdomainname study
+= domainname study
+= ypdomainname study
+> 재부팅 뒤에도 쓰려면 /etc/sysconfig/network에 NISDOMAIN=study를 적는다.
+#423 (NIS 2) 클라이언트가 지금 어느 NIS 서버에 연결되어 있는지 보는 명령을 쓰시오.
+= ypwhich
+> 연결되지 않으면 ypbind와 rpcbind가 실행 중인지 본다.
+#424 (프록시 1) squid.conf에서 192.168.0.0/24를 office라는 이름의 acl로 만드는 한 줄을 쓰시오.
+= acl office src 192.168.0.0/24
+> src는 출발지 주소다. 목적지 도메인은 dstdomain으로 정한다.
+#425 (프록시 2) squid.conf에서 office라는 acl의 접속을 허용하는 한 줄을 쓰시오.
+= http_access allow office
+> 규칙은 위에서부터 보므로 http_access deny all보다 앞에 적는다.
+#426 (침입 탐지 1) /etc/passwd를 쓰거나 속성을 바꾸는 일을 passwd-watch라는 키로 감시하는 auditctl 명령을 쓰시오. 권한은 wa 순서로 적는다.
+= auditctl -w /etc/passwd -p wa -k passwd-watch
+> 재부팅 뒤에도 쓰려면 /etc/audit/rules.d에 적는다.
+#427 (침입 탐지 2) passwd-watch 키로 남은 감사 기록을 찾는 명령을 쓰시오.
+= ausearch -k passwd-watch
+> 사람이 읽기 쉽게 보려면 -i를 더한다.
+#428 (웹 비밀번호 1) /etc/httpd/.htpasswd를 새로 만들면서 사용자 park을 더하는 명령을 쓰시오.
+= htpasswd -c /etc/httpd/.htpasswd park
+> 파일이 이미 있으면 -c를 빼야 원래 사용자가 지워지지 않는다.
+#429 (웹 비밀번호 2) <Directory>에 기본 인증을 쓰겠다고 적는 한 줄을 쓰시오.
+= AuthType Basic
+> 비밀번호가 거의 그대로 전달되므로 HTTPS와 함께 써야 한다.
+#430 (웹 비밀번호 3) 비밀번호 파일이 /etc/httpd/.htpasswd임을 적는 한 줄을 쓰시오.
+= AuthUserFile /etc/httpd/.htpasswd
+= AuthUserFile "/etc/httpd/.htpasswd"
+> 웹으로 볼 수 있는 디렉터리 밖에 두어야 한다.
+#431 (웹 비밀번호 4) 비밀번호 창에 보일 이름을 Members로 정하는 한 줄을 쓰시오.
+= AuthName "Members"
+= AuthName Members
+> 빈칸이 들면 따옴표로 묶는다.
+#433 (감사 추적 1) /var/log/secure에서 "Failed password"가 든 줄의 수를 세는 grep 명령을 쓰시오.
+= grep -c "Failed password" /var/log/secure
+= grep -c 'Failed password' /var/log/secure
+> 어느 주소에서 왔는지는 awk와 sort, uniq -c로 센다.
+#435 (감사 추적 2) 공격해 온 203.0.113.9에서 오는 패킷을 모두 버리는 규칙을 INPUT의 맨 앞에 넣는 iptables 명령을 쓰시오.
+= iptables -I INPUT -s 203.0.113.9 -j DROP
+= iptables -I INPUT 1 -s 203.0.113.9 -j DROP
+> -A로 맨 뒤에 넣으면 앞의 허용 규칙에 먼저 맞을 수 있다.
+#436 (권한 바로잡기 1) /srv/web 아래의 모든 디렉터리 권한을 755로 바꾸는 find 명령을 -type d와 -exec로 쓰시오. 끝은 \;로 쓴다.
+= find /srv/web -type d -exec chmod 755 {} \;
+> 디렉터리에 실행 권한이 있어야 안으로 들어갈 수 있다.
+#437 (권한 바로잡기 2) /srv/web 아래의 모든 일반 파일 권한을 644로 바꾸는 find 명령을 -type f와 -exec로 쓰시오. 끝은 \;로 쓴다.
+= find /srv/web -type f -exec chmod 644 {} \;
+> chmod -R 755로 한꺼번에 바꾸면 파일까지 실행 권한이 생긴다.
+#438 (권한 바로잡기 3) /srv/web 아래의 SELinux 문맥을 정책에 맞게 하위까지 되돌리는 명령을 쓰시오.
+= restorecon -R /srv/web
+= restorecon -Rv /srv/web
+= restorecon -r /srv/web
+= restorecon -rv /srv/web
+= restorecon -vR /srv/web
+> 정책에 없는 위치라면 먼저 semanage fcontext로 등록한다.
+#439 (사용자 정리 1) 퇴사한 kim이 로그인하지 못하게 셸을 /sbin/nologin으로 바꾸는 usermod 명령을 쓰시오.
+= usermod -s /sbin/nologin kim
+> 비밀번호를 잠가도 SSH 키로는 들어올 수 있어 셸도 막는다.
+#440 (사용자 정리 2) kim이 실행 중인 프로세스를 모두 끝내는 pkill 명령을 쓰시오.
+= pkill -u kim
+= pkill -U kim
+> 끝나지 않는 것이 있으면 -9를 더한다.
+#441 (사용자 정리 3) kim의 crontab을 지우는 명령을 관리자가 쓰시오.
+= crontab -r -u kim
+= crontab -u kim -r
+> 예약해 둔 작업이 남아 있으면 떠난 뒤에도 계속 실행된다.
+#443 (메일 서버) sendmail.mc를 고친 뒤 sendmail.cf를 만드는 m4 명령을 /etc/mail에서 실행한다고 할 때 쓰시오.
+= m4 sendmail.mc > sendmail.cf
+= m4 sendmail.mc >sendmail.cf
+> sendmail.cf는 직접 고치기 어려워 mc 파일로 만든다.
+#446 (디스크 살리기 1) 디스크 /dev/sdb의 건강 상태를 SMART로 간단히 판정하는 smartctl 명령을 쓰시오.
+= smartctl -H /dev/sdb
+> 모든 정보는 -a로 본다. PASSED여도 다시 할당된 섹터가 늘고 있으면 바꿀 준비를 한다.
+#447 (디스크 살리기 2) 마운트를 푼 ext4 파티션 /dev/sdb1을 모든 물음에 예라고 답하며 고치는 명령을 e2fsck로 쓰시오.
+= e2fsck -y /dev/sdb1
+= e2fsck -fy /dev/sdb1
+= e2fsck -f -y /dev/sdb1
+> 마운트한 채로 고치면 오히려 망가질 수 있다.
+#448 (디스크 살리기 3) 마운트를 푼 XFS 파티션 /dev/sdc1을 고치는 명령을 쓰시오.
+= xfs_repair /dev/sdc1
+> 로그가 남아 있다고 하면 한 번 마운트했다가 풀어 본다.
+#450 (성능 살펴보기 1) 메모리를 많이 쓰는 것부터 모든 프로세스를 늘어놓는 ps 명령을 aux와 --sort로 쓰시오.
+= ps aux --sort=-%mem
+= ps aux --sort -%mem
+= ps aux --sort=-rss
+> 빼기 표시는 큰 것부터라는 뜻이다.
+#451 (성능 살펴보기 2) /var에서 크기가 500MB보다 큰 일반 파일을 찾는 find 명령을 -type, -size 순서로 쓰시오.
+= find /var -type f -size +500M
+> +는 더 큰 것, -는 더 작은 것을 찾는다.
+#452 (커널 모듈 1) dummy 모듈을 필요한 모듈까지 함께 올리는 명령을 쓰시오.
+= modprobe dummy
+> insmod는 파일의 경로를 적어야 하고 의존하는 모듈을 올려 주지 않는다.
+#453 (커널 모듈 2) dummy 모듈이 올라가 있는지 lsmod와 grep으로 확인하는 명령을 쓰시오.
+= lsmod | grep dummy
+= lsmod|grep dummy
+> 아무것도 나오지 않으면 올라가 있지 않은 것이다.
+#454 (커널 모듈 3) 부팅할 때마다 dummy 모듈을 올리려고 만드는 파일의 디렉터리 절대 경로를 쓰시오.
+= /etc/modules-load.d
+= /etc/modules-load.d/
+> dummy.conf처럼 이름을 정하고 안에 모듈 이름만 한 줄 적는다.
+#455 (커널 모듈 4) dummy 모듈을 내리는 명령을 쓰시오.
+= modprobe -r dummy
+= rmmod dummy
+> 쓰고 있으면 내릴 수 없다.
+#456 (인증서 1) web.crt의 내용을 사람이 읽을 수 있게 보는 openssl x509 명령을 -in, -text, -noout 순서로 쓰시오.
+= openssl x509 -in web.crt -text -noout
+> 발급한 곳, 이름, 기간을 확인한다.
+#457 (인증서 2) 개인키 web.key를 주인만 읽고 쓰게 하는 chmod 명령을 숫자로 쓰시오.
+= chmod 600 web.key
+= chmod 0600 web.key
+> 개인키가 새면 인증서를 폐기하고 다시 받아야 한다.
+#458 (인증서 3) www.example.com의 443번 포트에 접속해 서버가 보내는 인증서를 살피는 openssl s_client 명령을 -connect로 쓰시오.
+= openssl s_client -connect www.example.com:443
+> 가상 호스트가 여럿이면 -servername도 적는다.
+#459 (화면 원격 접속 1) VNC 서버의 비밀번호를 정하는 명령을 쓰시오.
+= vncpasswd
+> 접속할 사용자로 로그인해서 실행한다.
+#460 (화면 원격 접속 2) 내 컴퓨터의 5901번을 서버 192.168.0.10의 5901번으로 잇는 SSH 터널을 kim으로 만드시오. -L 옵션을 쓰고 가운데는 localhost로 적는다.
+= ssh -L 5901:localhost:5901 kim@192.168.0.10
+> 그다음 VNC 프로그램에서 localhost:5901로 접속하면 암호화된 길로 간다.
+#461 (웹 디렉터리 옮기기 1) 새 웹 디렉터리 /srv/site와 그 아래에 httpd_sys_content_t 타입을 정책으로 등록하는 semanage 명령을 쓰시오. -a와 -t를 쓰고 경로는 "/srv/site(/.*)?"로 적는다.
+= semanage fcontext -a -t httpd_sys_content_t "/srv/site(/.*)?"
+= semanage fcontext -a -t httpd_sys_content_t '/srv/site(/.*)?'
+> 등록만 해서는 바뀌지 않고 restorecon을 해야 파일에 적용된다.
+#462 (웹 디렉터리 옮기기 2) 등록한 정책대로 /srv/site 아래의 문맥을 바꾸며 바뀐 것을 보여 주는 restorecon 명령을 -Rv로 쓰시오.
+= restorecon -Rv /srv/site
+= restorecon -vR /srv/site
+= restorecon -R -v /srv/site
+> ls -Z로 바뀌었는지 확인한다.
+#463 (웹 디렉터리 옮기기 3) 옛 디렉터리 /var/www/html의 내용을 권한과 시각을 지키며 /srv/site로 복사하는 cp 명령을 -a로 쓰시오. 원본은 /var/www/html/.로 적는다.
+= cp -a /var/www/html/. /srv/site
+= cp -a /var/www/html/. /srv/site/
+> 끝에 /.을 적으면 숨김 파일까지 내용만 복사한다.
+#464 (FTP 서버) SELinux에서 FTP 사용자가 파일을 올릴 수 있도록 불리언 ftpd_full_access를 재부팅 뒤에도 켜 두는 setsebool 명령을 on으로 쓰시오.
+= setsebool -P ftpd_full_access on
+= setsebool -P ftpd_full_access=on
+> -P가 없으면 재부팅할 때 원래대로 돌아간다.
+#465 (메일 받는 서버 1) dovecot.conf에서 IMAP만 제공하게 하는 한 줄을 쓰시오.
+= protocols = imap
+= protocols=imap
+> POP3도 쓰려면 뒤에 pop3를 이어 적는다.
+#466 (메일 받는 서버 2) 메일을 사용자 홈의 Maildir에 저장한다고 dovecot에 알리는 mail_location 설정을 한 줄로 쓰시오.
+= mail_location = maildir:~/Maildir
+= mail_location=maildir:~/Maildir
+> postfix에서는 home_mailbox = Maildir/로 맞춘다.
+#467 (메일 받는 서버 3) 방화벽에서 imaps 서비스를 영구적으로 허용하는 firewall-cmd 명령을 쓰시오.
+= firewall-cmd --permanent --add-service=imaps
+= firewall-cmd --add-service=imaps --permanent
+> 993번 포트다. 이어서 --reload를 한다.
+#468 (컨테이너 서비스 1) nginx 이미지로 web이라는 컨테이너를 백그라운드에서 실행하며 호스트의 8080번을 80번에 잇는 docker 명령을 -d, --name, -p 순서로 쓰시오.
+= docker run -d --name web -p 8080:80 nginx
+= docker run -d --name=web -p 8080:80 nginx
+> 앞이 호스트, 뒤가 컨테이너의 포트다.
+#469 (컨테이너 서비스 2) 실행 중인 web 컨테이너의 /etc/nginx/nginx.conf를 현재 디렉터리로 꺼내는 docker cp 명령을 쓰시오.
+= docker cp web:/etc/nginx/nginx.conf .
+= docker cp web:/etc/nginx/nginx.conf ./
+> 순서를 바꾸면 거꾸로 넣을 수 있다.
+#470 (로그 정리 1) /var/log에서 이름이 .gz로 끝나고 90일보다 오래된 일반 파일을 지우는 find 명령을 -name, -type f, -mtime, -delete 순서로 쓰시오.
+= find /var/log -name "*.gz" -type f -mtime +90 -delete
+= find /var/log -name '*.gz' -type f -mtime +90 -delete
+> -delete를 빼고 먼저 목록을 확인한다. -delete를 앞에 적으면 모두 지워진다.
+#471 (로그 정리 2) 저널 로그를 2주 치만 남기고 지우는 journalctl 명령을 쓰시오.
+= journalctl --vacuum-time=2weeks
+= journalctl --vacuum-time=14d
+= journalctl --vacuum-time=2w
+> 크기로 정하려면 --vacuum-size를 쓴다.
+#472 (로그 정리 3) /etc/logrotate.d/myapp 설정을 실제로 바꾸지 않고 시험해 보는 logrotate 명령을 쓰시오.
+= logrotate -d /etc/logrotate.d/myapp
+= logrotate --debug /etc/logrotate.d/myapp
+> 결과가 맞으면 -f로 한 번 강제로 실행해 본다.
+#473 (사용자 한꺼번에 만들기 1) "이름:비밀번호" 줄이 든 pw.txt로 여러 사용자의 비밀번호를 한꺼번에 바꾸는 명령을 <로 쓰시오.
+= chpasswd < pw.txt
+= chpasswd <pw.txt
+> 계정은 미리 있어야 한다. 끝나면 비밀번호가 적힌 파일을 꼭 지운다.
+#474 (사용자 한꺼번에 만들기 2) 앞으로 만드는 사용자의 홈에 README가 저절로 들어 있도록, 현재 디렉터리의 README를 알맞은 곳에 복사하는 cp 명령을 쓰시오.
+= cp README /etc/skel
+= cp README /etc/skel/
+> useradd가 홈을 만들 때 이 디렉터리의 내용을 복사한다.
+#475 (느린 서버 살피기 1) 디스크를 많이 쓰는 프로세스만 실시간으로 보는 iotop 명령을 -o로 쓰시오.
+= iotop -o
+> 읽거나 쓰고 있는 것만 보여 준다. root 권한이 필요하다.
+#476 (느린 서버 살피기 2) 연결이 맺어진 TCP 연결만 숫자로 보는 ss 명령을 -tn과 state로 쓰시오.
+= ss -tn state established
+= ss -nt state established
+> 상대 주소마다 세면 어디에서 많이 접속하는지 알 수 있다.
+#477 (느린 서버 살피기 3) 오늘 저장된 sar 자료로 CPU 사용률을 보는 명령을 쓰시오.
+= sar -u
+= sar
+> -r은 메모리, -d는 디스크, -n DEV는 네트워크다.
+#478 (root 원격 막기) sshd 설정의 문법을 검사하는 명령을 쓰시오.
+= sshd -t
+> 오류가 없으면 아무것도 나오지 않는다. 그다음 systemctl reload sshd를 한다.
+#479 (네트워크 카드 묶기 1) 카드 두 개를 묶는 본딩 연결 bond0을 active-backup 방식으로 만드는 nmcli 명령이다. 빈칸에 들어갈 낱말을 쓰시오.
+| nmcli con add type ____ ifname bond0 con-name bond0 bond.options "mode=active-backup"
+= bond
+> 하나가 끊어지면 다른 하나가 바로 이어받는다.
+#480 (네트워크 카드 묶기 2) 본딩 bond0의 상태와 지금 쓰는 카드를 볼 수 있는 /proc 아래 파일의 절대 경로를 쓰시오.
+= /proc/net/bonding/bond0
+> Currently Active Slave에 지금 쓰는 카드가 나온다.
+#481 (고정 주소 1) nmcli로 연결 ens160의 주소를 192.168.0.10/24로 정하는 명령을 con mod와 ipv4.addresses로 쓰시오.
+= nmcli con mod ens160 ipv4.addresses 192.168.0.10/24
+= nmcli connection modify ens160 ipv4.addresses 192.168.0.10/24
+> 게이트웨이는 ipv4.gateway, DNS는 ipv4.dns로 정한다.
+#482 (고정 주소 2) 연결 ens160이 DHCP를 쓰지 않고 직접 적은 주소를 쓰게 하는 nmcli 명령을 con mod와 ipv4.method로 쓰시오.
+= nmcli con mod ens160 ipv4.method manual
+= nmcli connection modify ens160 ipv4.method manual
+> DHCP를 쓰려면 auto로 한다.
+#483 (디스크 용량 부족 1) / 아래에서 한 단계 디렉터리마다 쓰는 용량을 사람이 읽기 쉽게 보는 du 명령을 쓰시오. 다른 파일 시스템으로 넘어가지 않게 -x를 쓰고, 옵션은 -xh --max-depth=1로 적는다.
+= du -xh --max-depth=1 /
+= du -xh / --max-depth=1
+> 결과를 sort -h로 넘기면 큰 것이 아래에 모인다.
+#484 (디스크 용량 부족 2) 지웠는데도 프로세스가 열어 두어 자리를 차지하는 파일을 찾는 lsof 명령을 +L1로 쓰시오.
+= lsof +L1
+> 링크 수가 1보다 작은, 곧 지워진 파일만 보여 준다. 그 프로세스를 다시 시작하면 자리가 돌아온다.
+#485 (디스크 용량 부족 3) 쓰고 있는 로그 app.log를 지우지 않고 크기만 0으로 만드는 truncate 명령을 쓰시오.
+= truncate -s 0 app.log
+> 지우고 새로 만들면 프로그램이 옛 파일에 계속 쓰게 된다.
+#486 (웹 서비스 장애 1) httpd 서비스의 상태를 보는 명령을 쓰시오.
+= systemctl status httpd
+= systemctl status httpd.service
+> 마지막 로그 몇 줄도 함께 나온다.
+#487 (웹 서비스 장애 2) httpd 서비스의 로그를 오늘 것만 보는 journalctl 명령을 -u와 --since today로 쓰시오.
+= journalctl -u httpd --since today
+= journalctl --since today -u httpd
+= journalctl -u httpd --since=today
+> 부팅한 뒤의 것만 보려면 -b를 쓴다.
+#488 (웹 서비스 장애 3) 서버 안에서 웹 페이지가 나오는지 curl로 localhost에 요청하는 명령을 쓰시오.
+= curl http://localhost
+= curl localhost
+= curl http://localhost/
+> 안에서는 되는데 밖에서 안 되면 방화벽을 살핀다.
+#489 (잊은 root 비밀번호 1) GRUB에서 커널 줄 끝에 더해, 루트를 붙이기 전의 셸로 들어가는 매개변수를 쓰시오.
+= rd.break
+> e로 고치고 Ctrl+X로 부팅한다.
+#490 (잊은 root 비밀번호 2) 그 셸에서 /sysroot를 쓰기도 되게 다시 마운트하는 명령을 쓰시오.
+= mount -o remount,rw /sysroot
+= mount -o rw,remount /sysroot
+> 처음에는 읽기 전용으로 붙어 있다.
+#491 (잊은 root 비밀번호 3) /sysroot를 루트로 삼는 명령을 쓰시오.
+= chroot /sysroot
+> 이제 passwd를 실행하면 실제 시스템의 비밀번호가 바뀐다.
+#492 (잊은 root 비밀번호 4) 비밀번호를 바꾼 뒤 다음 부팅 때 SELinux 문맥을 다시 매기도록 만드는 빈 파일의 절대 경로를 쓰시오.
+= /.autorelabel
+> 이 파일이 없으면 /etc/shadow의 문맥이 틀려 로그인하지 못할 수 있다.
+#493 (침해 사고 조사 1) 지금 로그인해 있는 사용자와 하고 있는 일을 보는 명령을 한 글자로 쓰시오.
+= w
+> 어디에서 들어왔는지와 부하도 함께 보여 준다.
+#494 (침해 사고 조사 2) 증거로 쓸 디스크 이미지 disk.img의 SHA-256 해시를 구하는 명령을 쓰시오.
+= sha256sum disk.img
+> 복사본의 해시와 같아야 바뀌지 않았다고 말할 수 있다.
+#495 (서버 옮기기 1) 옛 서버에 설치된 rpm 패키지의 이름 목록을 pkgs.txt에 저장하는 명령을 rpm -qa로 쓰시오.
+= rpm -qa > pkgs.txt
+= rpm -qa >pkgs.txt
+> 새 서버에서 빠진 패키지를 찾을 때 견준다.
+#496 (서버 옮기기 2) /home을 새 서버 192.168.0.20의 /home으로 권한과 함께 압축해 옮기는 rsync 명령을 -avz로 쓰시오. 원본은 /home/, 대상은 root@192.168.0.20:/home/으로 적는다.
+= rsync -avz /home/ root@192.168.0.20:/home/
+> 여러 번 실행하면 바뀐 것만 보내므로, 미리 한 번 옮겨 두고 마지막에 짧게 한 번 더 한다.
+#497 (서버 옮기기 3) MySQL의 모든 데이터베이스를 all.sql로 내보내는 mysqldump 명령을 -u root -p와 --all-databases 순서로 쓰시오.
+= mysqldump -u root -p --all-databases > all.sql
+= mysqldump -u root -p --all-databases >all.sql
+> 새 서버에서는 mysql -u root -p < all.sql로 넣는다.
+#498 (새 디스크 자료 옮기기 1) /dev/sdb1을 xfs로 만들며 이름표를 DATA로 붙이는 mkfs 명령을 쓰시오.
+= mkfs.xfs -L DATA /dev/sdb1
+= mkfs -t xfs -L DATA /dev/sdb1
+> fstab에 LABEL=DATA로 적을 수 있다.
+#499 (새 디스크 자료 옮기기 2) 이름표가 DATA인 파일 시스템을 /data에 마운트하는 명령을 -L로 쓰시오.
+= mount -L DATA /data
+> mount LABEL=DATA /data로도 된다.
+#500 (비밀번호 정책) /etc/security/pwquality.conf에서 비밀번호가 적어도 10자가 되게 하는 한 줄을 쓰시오.
+= minlen = 10
+= minlen=10
+> dcredit, ucredit 등으로 숫자와 대문자를 꼭 넣게 할 수도 있다.
+#501 (웹 서버에 https 켜기 1) httpd에 https 기능을 더하는 패키지를 설치하는 dnf 명령을 쓰시오.
+= dnf install mod_ssl
+= dnf -y install mod_ssl
+= dnf install -y mod_ssl
+> 설치하면 /etc/httpd/conf.d/ssl.conf가 생긴다.
+#502 (웹 서버에 https 켜기 2) http로 온 모든 요청을 https://web.example.com/으로 아주 옮기는 Redirect 지시어를 한 줄로 쓰시오.
+= Redirect permanent / https://web.example.com/
+= Redirect 301 / https://web.example.com/
+> 80번 포트의 가상 호스트 안에 적는다.
+#503 (웹 서버에 https 켜기 3) web.example.com의 443번 포트에서 받은 인증서를 살펴보는 openssl s_client 명령을 -connect로 쓰시오.
+= openssl s_client -connect web.example.com:443
+> 이름이 여러 개인 서버라면 -servername을 더한다.
+#504 (키로만 접속하기 1) 만든 공개 키 ~/.ssh/id_ed25519.pub를 서버 192.168.0.10의 kim에게 등록하는 ssh-copy-id 명령을 -i로 쓰시오.
+= ssh-copy-id -i ~/.ssh/id_ed25519.pub kim@192.168.0.10
+> 서버의 ~/.ssh/authorized_keys에 이어 적힌다.
+#505 (키로만 접속하기 2) SELinux에서 sshd가 2222번 포트를 쓸 수 있게 더하는 semanage 명령을 쓰시오.
+= semanage port -a -t ssh_port_t -p tcp 2222
+> 방화벽에서도 2222/tcp를 열어야 한다.
+#506 (공유기 만들기 2) nat 테이블의 규칙을 번호와 함께 숫자로 보는 iptables 명령을 -t nat -nL --line-numbers로 쓰시오.
+= iptables -t nat -nL --line-numbers
+= iptables -t nat -L -n --line-numbers
+> 번호는 규칙을 지울 때 쓴다.
+#507 (공유기 만들기 3) firewalld를 쓸 때 external 영역에서 주소 바꾸기를 재부팅 뒤에도 켜 두는 명령을 --zone과 --add-masquerade, --permanent 순서로 쓰시오.
+= firewall-cmd --zone=external --add-masquerade --permanent
+= firewall-cmd --permanent --zone=external --add-masquerade
+> 이어서 firewall-cmd --reload를 한다.
+#508 (자료 지우기 전 준비 1) /srv/old 디렉터리의 파일 개수를 세는 명령을 find와 wc로 쓰시오. 일반 파일만 센다.
+= find /srv/old -type f | wc -l
+> 지우기 전후의 숫자를 견주면 빠진 것을 알 수 있다.
+#509 (자료 지우기 전 준비 2) /srv/old를 xz로 압축해 /backup/old.tar.xz로 묶는 tar 명령을 -cJf로 쓰시오.
+= tar -cJf /backup/old.tar.xz /srv/old
+= tar cJf /backup/old.tar.xz /srv/old
+> xz는 느리지만 크기가 가장 작아지는 편이다.
+#510 (자료 지우기 전 준비 3) 묶은 파일과 원래 디렉터리의 내용이 같은지 견주는 tar 명령을 -d로 쓰시오. 묶음은 /backup/old.tar.xz이고 / 아래에서 견준다(-C 사용).
+= tar -df /backup/old.tar.xz -C /
+= tar -dJf /backup/old.tar.xz -C /
+= tar df /backup/old.tar.xz -C /
+> 다른 것이 있으면 그 파일의 이름이 나온다. 아무것도 나오지 않으면 같다.
+#511 (라이브러리 등록 1) /opt/lib을 공유 라이브러리 경로에 더하려고 /etc/ld.so.conf.d/opt.conf에 적을 한 줄을 쓰시오.
+= /opt/lib
+> 경로만 한 줄에 하나씩 적는다.
+#512 (라이브러리 등록 2) 캐시를 바꾸지 않고 지금 셸에서만 /opt/lib을 먼저 찾게 하는 환경 변수를 정하는 명령을 export로 쓰시오.
+= export LD_LIBRARY_PATH=/opt/lib
+= export LD_LIBRARY_PATH="/opt/lib"
+> 시험할 때만 쓴다. SUID 프로그램에서는 무시된다.
+#513 (잘못 지운 규칙 살리기) /root/fw.rules의 규칙을 되살리는 명령을 쓰시오.
+= iptables-restore < /root/fw.rules
+= iptables-restore </root/fw.rules
+= iptables-restore /root/fw.rules
+> 지금 있는 규칙은 지워지고 파일의 내용으로 바뀐다.
+#514 (시스템 정보 모으기 1) 배포판의 이름과 버전이 적힌, 어느 배포판에나 있는 파일을 보는 cat 명령을 쓰시오.
+= cat /etc/os-release
+> 레드햇 계열에는 /etc/redhat-release도 있다.
+#515 (시스템 정보 모으기 2) 켜진 지 얼마나 되었는지와 평균 부하를 한 줄로 보는 명령을 쓰시오.
+= uptime
+> 뒤의 세 숫자가 1분, 5분, 15분 평균이다.

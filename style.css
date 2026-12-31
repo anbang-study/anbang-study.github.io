@@ -131,7 +131,7 @@ footer a { color: #fff; text-underline-offset: 0.25em; display: inline-block; pa
 .board::before { content: ''; position: absolute; left: 1.5rem; right: 1.5rem; bottom: calc(100% + 5px); height: 2.5rem; border: solid #3a251a; border-width: 0 3px; }
 .head .window { flex: none; width: 8.5rem; height: 8.5rem; }
 .tabs { display: flex; gap: 0.375rem; margin-top: 1.5rem; }
-.tabs a { padding: 0.625rem 1.25rem; text-decoration: none; border: 1px solid var(--wood); border-radius: 4px; background: var(--paper); }
+.tabs a { white-space: nowrap; padding: 0.625rem 1.25rem; text-decoration: none; border: 1px solid var(--wood); border-radius: 4px; background: var(--paper); }
 .tabs a[aria-current] { background: var(--wood); color: var(--lit); }
 main.wrap { padding-block: 2rem 4rem; display: grid; gap: 2rem; }
 main.wrap > .btn { justify-self: start; }
@@ -280,7 +280,67 @@ textarea { resize: vertical; text-wrap: wrap; }
 .door .form .btn { flex: 1; justify-content: center; }
 .big { font: 700 1.25rem/1.4 var(--display); }
 
+/* 사랑방: 문제 풀이와 모의고사 */
+.mono, .code { font-family: 'D2Coding', Consolas, Menlo, 'Malgun Gothic', monospace; }
+.mono { white-space: pre-wrap; } /* 보기 속 빈칸의 수도 답이다 */
+.code { width: 100%; overflow-x: auto; padding: 0.875rem 1rem; background: #2a1c17; color: #f6ead0; border-radius: 4px; font-size: 0.9375rem; line-height: 1.55; tab-size: 4; }
+.quiz .question { font-size: clamp(1.1875rem, 2.4vw, 1.4375rem); }
+.choices { list-style: none; padding: 0; display: grid; gap: 0.5rem; width: 100%; }
+.choice { width: 100%; display: flex; gap: 0.75rem; align-items: baseline; min-height: 3rem; padding: 0.625rem 1rem; border: 1px solid #b0936a; border-radius: 4px; background: #fff; text-align: left; cursor: pointer; }
+.choice:hover:enabled { border-color: var(--ink); background: #f3e6c8; }
+.choice > :nth-child(2) { flex: 1; min-width: 0; }
+.choice small { color: inherit; flex: none; }
+.choice.right { background: var(--pine); border-color: var(--pine); color: #fff; }
+.choice.wrong { border: 2px solid var(--bad); color: var(--bad); }
+.told { font-size: 1.1875rem; }
+.quiz .next, .entry .next { width: 100%; display: grid; gap: 0.5rem; }
+summary { cursor: pointer; padding-block: 0.375rem; }
+details[open] > summary { margin-bottom: 0.5rem; }
+/* 오른쪽 단추나 숫자가 아래로 내려가지 않는 목록 */
+.pick li { flex-wrap: nowrap; }
+.pick li > :last-child { flex: none; }
+.pick .badge { margin-left: 0.5rem; }
+.cards.one { grid-template-columns: minmax(0, 1fr); }
+.cards.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
+.entry > *, .entry details > * { max-width: 100%; }
+.entry > details, .entry > .lines, .entry > .row { width: 100%; }
+.exam { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; }
+.omr { order: 1; position: sticky; top: 1rem; display: grid; gap: 0.5rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; }
+.clock { font: 700 1.5rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.clock.hurry { color: var(--bad); }
+.cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; max-height: calc(100dvh - 14rem); overflow-y: auto; }
+.cells button { display: flex; align-items: center; justify-content: space-between; gap: 0.125rem; min-height: 2.25rem; padding: 0 0.25rem; border: 1px solid var(--line); border-radius: 2px; background: #fff; cursor: pointer; font-size: 0.9375rem; }
+.cells button.on { background: var(--lit); border-color: #c99a2e; }
+.cells small { font-size: 0.75rem; }
+.paper { display: grid; gap: 2.5rem; min-width: 0; padding: clamp(1rem, 3vw, 2rem); background: #fff; border: 1px solid var(--line); box-shadow: 0 3px 12px rgb(60 36 20 / 0.18); }
+.paper ol { list-style: none; padding: 0; display: grid; gap: 1.75rem; }
+.paper li { scroll-margin-top: 1rem; min-width: 0; }
+.paper fieldset { border: 0; padding: 0; min-width: 0; display: grid; gap: 0.375rem; }
+.paper legend { padding: 0; margin-bottom: 0.375rem; font-family: var(--body); font-weight: 400; }
+.pickone { display: flex; gap: 0.5rem; align-items: baseline; padding: 0.375rem 0.5rem; border-radius: 4px; cursor: pointer; }
+.pickone input { position: absolute; opacity: 0; }
+.pickone:hover { background: #f6eedd; }
+.pickone:has(:checked) { background: var(--lit); font-weight: 700; }
+.pickone:has(:focus-visible) { outline: 3px solid #e8731a; }
+/* 사랑방의 나머지와 플래너 */
+.dots { list-style: disc; padding-left: 1.25rem; display: grid; gap: 0.375rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.slide { width: 100%; height: auto; border: 1px solid var(--line); }
+.today h2 a { margin-left: 0.75rem; font: 400 0.9375rem/1 var(--body); text-underline-offset: 0.3em; }
+.card .line { flex-wrap: wrap; }
+.plan input:first-child { flex: 1 1 12rem; }
+.plan .when { flex: 0 0 8.5rem; }
+@media (min-width: 821px) { .school li > :first-child { flex: 0 0 17rem; } }
+.at { font-variant-numeric: tabular-nums; }
+.card.now { border: 2px solid #e8731a; }
+
 @media (max-width: 820px) {
+  .exam { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .omr { order: 0; top: 0; z-index: 2; padding: 0.625rem 0.875rem; box-shadow: 0 4px 12px rgb(60 36 20 / 0.25); }
+  .cells { max-height: 45dvh; }
+  .paper li { scroll-margin-top: 8rem; }
+  .tabs { flex-wrap: wrap; }
+  .tabs a { padding-inline: 0.625rem; }
   .wall { border-width: 0 8px; }
   .panels { flex-wrap: wrap; }
   .panel { flex: 1 0 33.33%; padding: calc(0.875rem + 4.7%) 0.25rem 0.75rem; border-left-width: 6px; }

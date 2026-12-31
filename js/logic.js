@@ -9,6 +9,7 @@ export const kstDate = (at) => kst.format(new Date(at));
 export const today = () => kstDate(Date.now());
 export const isEvening = (at = Date.now()) => (new Date(at).getUTCHours() + 9) % 24 >= 17;
 export const addDays = (ymd, n) => new Date(ms(ymd) + n * DAY).toISOString().slice(0, 10);
+export const monday = (ymd) => addDays(ymd, -((new Date(ms(ymd)).getUTCDay() + 6) % 7));
 export const diffDays = (from, to) => Math.round((ms(to) - ms(from)) / DAY);
 
 export const shortDate = (ymd) => ymd.slice(5).replace('-', '.');

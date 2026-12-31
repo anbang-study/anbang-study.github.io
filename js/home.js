@@ -2,6 +2,7 @@ import * as api from './api.js';
 import { S, refresh, isMine, canDelete, canWrite, nameOf } from './store.js';
 import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
+import { leftToday } from './planner.js';
 import { comingDates, dateList } from './exam.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
@@ -97,6 +98,8 @@ function todos() {
   }
   const unit = S.units.find((u) => !S.unit_checks.some((c) => c.unit_id === u.id && c.person === S.me.id));
   if (unit) out.push([`#s/${find('exam').id}`, `다음 단원: ${unit.title}`]);
+  const plans = leftToday();
+  if (plans) out.push(['#planner', `플래너: 남은 할 일 ${plans}개`]);
   const fresh = S.inquiries.filter((i) => i.status === 'new').length;
   if (S.me.is_owner && fresh) out.push(['#haengrang', `새 문의 ${fresh}개 확인하기`]);
   return out;
@@ -111,7 +114,7 @@ function todayBar() {
   const title = canWrite() ? '오늘 할 것' : '구경 중이에요';
   const empty = canWrite() ? '다 했어요' : h('a', { href: '#gol' }, '골방에 걸어 둔 것 보러 가기');
   return h('section', { class: 'today', 'aria-label': title },
-    h('div', {}, h('h2', {}, title),
+    h('div', {}, h('h2', {}, title, canWrite() && h('a', { href: '#planner' }, '플래너')),
       h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
     next && h(canWrite() ? 'a' : 'div', { class: 'dday', href: canWrite() && `#s/${find('exam').id}` }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
 }
@@ -206,7 +209,7 @@ const studyDays = () => [
   [S.news, 'author', 'created_at'], [S.unit_checks, 'person', 'checked_at'], [S.materials, 'author', 'created_at'],
 ].flatMap(([rows, who, when]) => stamps(mine(rows, who), when));
 
-const door = (name, path, look, inside, note) => h('a', { class: 'panel', href: `#${path}` }, look,
+export const door = (name, path, look, inside, note) => h('a', { class: 'panel', href: `#${path}` }, look,
   h('span', { class: 'words' }, h('strong', {}, name), h('span', { class: 'status' }, inside), note && h('span', { class: 'last' }, note)));
 // 이번 달에 기록한 날마다 창에 불이 켜진 문
 function litDoor(name, path, inside, days, whose = '') {
@@ -219,7 +222,7 @@ function doors() {
   const own = names(true);
   return [
     member ? litDoor('건넌방', 'geonneon', [...names(false), 'Q&A'].join(', '), studyDays(), '내 ') : door('건넌방', 'geonneon', shut(), '스터디 방, 멤버만 들어가요'),
-    door('사랑방', 'sarang', lattice({ lit: Array(24).fill(false), cols: 4 }), '누구나 쓰는 방', '지금 채우고 있어요'),
+    door('사랑방', 'sarang', lattice({ lit: Array(24).fill(true), cols: 4 }), '문제 풀이, 학사 안내, 대회 일정', '누구나 쓰는 방'),
     own.length ? litDoor('골방', 'gol', own.join(', '), subjectsIn(true).flatMap((s) => summary(s).last)) : door('골방', 'gol', shut(), '잠겨 있어요'),
     door('행랑방', 'haengrang', lattice({ lit: Array(24).fill(true), cols: 4 }), owner ? '문의, 가입 신청, 관리' : member ? '문의' : '로그인, 가입 신청'), // 손님을 맞는 방이라 늘 불을 켜 둔다
   ];
@@ -236,7 +239,7 @@ export const home = (top) => h('main', { class: 'home' },
 // 과목이 창으로 늘어선 방. 골방에는 내 과목이, 건넌방에는 함께 하는 과목이 있다
 export function room(top, name, tagline) {
   const secret = name === '골방';
-  return h('main', { class: 'home' },
-    h('div', { class: 'sky' }, top, h('div', { class: 'sign' }, h('h1', {}, name), h('p', {}, tagline)), house(name, subjectsIn(secret).map(secret || canWrite() ? panel : closed))),
-    !secret && canWrite() && h('div', { class: 'yard' }, asked()));
+  return hall(top, name, tagline, subjectsIn(secret).map(secret || canWrite() ? panel : closed), !secret && canWrite() && h('div', { class: 'yard' }, asked()));
 }
+export const hall = (top, name, tagline, panels, yard) => h('main', { class: 'home' },
+  h('div', { class: 'sky' }, top, h('div', { class: 'sign' }, h('h1', {}, name), h('p', {}, tagline)), house(name, panels)), yard);

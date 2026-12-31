@@ -1,7 +1,7 @@
 import * as api from './api.js';
 import { S, load, canWrite } from './store.js';
 import { h, btn, formDialog, toast } from './ui.js';
-import { home, room, lattice, subjectWindow } from './home.js';
+import { home, room, hall, lattice, subjectWindow } from './home.js';
 import { cert } from './cert.js';
 import { paper } from './paper.js';
 import { news } from './news.js';
@@ -11,33 +11,43 @@ import { daily } from './daily.js';
 import { qa } from './qa.js';
 import { inquiry } from './inquiry.js';
 import { admin, applicants } from './admin.js';
+import { planner } from './planner.js';
+import { PAGES, panels } from './sarang.js';
+import { ready } from './marks.js';
 import { isEvening, today } from './logic.js';
 
 const app = document.getElementById('app');
 const KINDS = { cert, paper, news, exam, log, daily, shelf };
 
 // 주소: 없음 = 안방, #geonneon = 건넌방, #sarang = 사랑방, #gol = 골방, #haengrang/admin = 행랑방의 관리
-// #s/과목/files = 과목의 자료 페이지, #qa/질문
+// #s/과목/files = 과목의 자료 페이지, #qa/질문, #sarang/페이지, #planner = 나만 보는 플래너
 const route = () => location.hash.slice(1).split('/');
 const link = (href, label, cls = '') => h('a', { class: `btn ${cls}`, href }, label);
-const ROOMS = { geonneon: '건넌방', gol: '골방' };
+const ROOMS = { geonneon: '건넌방', gol: '골방', sarang: '사랑방', 'sarang/quiz': '문제 풀이' };
 
 function screen() {
   if (!S.me) return problem('내 정보를 찾지 못했어요. 로그아웃한 뒤 다시 가입해 주세요.');
+  const [name, id, tab, inner] = route();
+  if (name === 'sarang') return guestRoom(id, tab, inner); // 승인을 기다리는 사람도 들어간다
   if (S.user && !canWrite()) return waiting();
-  const [name, id, tab] = route();
   const subject = name === 's' && S.subjects.find((s) => s.id === id && KINDS[s.kind]);
   if (subject && (canWrite() || subject.secret)) {
     const view = KINDS[subject.kind](subject, tab);
     return page({ up: subject.secret ? 'gol' : 'geonneon', title: subject.name, tagline: subject.tagline, tabs: view.tabs, base: `#s/${id}`, subject, tab: view.tab ?? tab }, view.body);
   }
+  if (name === 'planner' && canWrite()) { const view = planner(id); return page({ up: '', ...view }, view.body); }
   if (name === 'qa' && canWrite()) return page({ up: 'geonneon', title: 'Q&A', tagline: '막히면 묻고, 아는 사람이 답해요' }, qa());
   if (name === 'geonneon' || name === 'qa' || subject) return [room(topbar(''), '건넌방', `셋이 함께 공부하는 방이에요${canWrite() ? '' : '. 글과 자료는 멤버만 볼 수 있어요'}`), foot()];
   if (name === 'gol' && S.subjects.some((s) => s.secret)) return [room(topbar(''), '골방', golTagline()), foot()];
   if (name === 'gol') return doorway('골방', h('p', {}, '지금은 잠겨 있어요.'), h('div', { class: 'actions' }, link('#', '안방으로', 'main')));
-  if (name === 'sarang') return doorway('사랑방', h('p', {}, '누구나 보고 쓸 수 있는 방이에요. 지금 채우고 있어요.'), h('div', { class: 'actions' }, link('#', '안방으로', 'main')));
   if (name === 'haengrang') return canWrite() ? service(id) : gate();
   return [home(topbar()), foot()];
+}
+
+function guestRoom(id, tab, inner) {
+  if (!Object.hasOwn(PAGES, id ?? '')) return [hall(topbar(''), '사랑방', '누구나 보고 쓸 수 있는 방이에요', panels()), foot()];
+  const view = PAGES[id](tab, inner);
+  return page({ up: 'sarang', ...view }, view.body);
 }
 
 // 골방에서 무엇이 공개되어 있는지 나에게는 늘 보여 준다. 과목 이름은 데이터베이스에서 읽는다
@@ -149,7 +159,7 @@ function waiting() {
   return doorway('안방',
     h('p', { class: 'big' }, refused ? '지금은 들어올 수 없어요' : '승인을 기다리는 중'),
     h('p', {}, refused ? '승인이 거절됐거나 취소됐어요. 방 주인에게 물어봐 주세요.' : `${S.me.name}님의 신청이 들어갔어요. 방 주인이 승인하면 열려요.`),
-    h('div', { class: 'actions' }, btn('다시 확인', open, 'main'), btn('로그아웃', signOut)));
+    h('div', { class: 'actions' }, btn('다시 확인', open, 'main'), link('#sarang', '사랑방 구경하기'), btn('로그아웃', signOut)));
 }
 
 // 그리기 ---------------------------------------------------------------------------
@@ -166,6 +176,7 @@ async function open() {
   const mine = ++turn;
   try {
     await load();
+    if (route()[0] === 'sarang') await ready();
     if (mine === turn) render();
   } catch (error) {
     if (mine !== turn) return;

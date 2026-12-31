@@ -42,6 +42,7 @@ function some(rows) {
 export const insert = async (table, row) => ok(await sb.from(table).insert(row).select().single());
 export const update = async (table, match, patch) => some(ok(await sb.from(table).update(patch).match(match).select()));
 export const upsert = async (table, row, onConflict) => ok(await sb.from(table).upsert(row, { onConflict }).select().single());
+export const upsertAll = async (table, rows, onConflict) => ok(await sb.from(table).upsert(rows, { onConflict }));
 export const remove = async (table, match) => some(ok(await sb.from(table).delete().match(match).select()));
 export const rpc = async (name, args) => ok(await sb.rpc(name, args));
 
