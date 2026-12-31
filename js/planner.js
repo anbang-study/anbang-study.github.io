@@ -11,7 +11,17 @@ const draw = () => document.dispatchEvent(new Event('render'));
 const byTime = (a, b) => (a.starts ?? '99').localeCompare(b.starts ?? '99') || a.created_at.localeCompare(b.created_at);
 const on = (day) => S.planner.filter((p) => !p.goal && p.day === day).sort(byTime);
 const goals = (start) => S.planner.filter((p) => p.goal && p.day === start).sort(byTime);
-export const leftToday = () => on(S.today).filter((p) => !p.done).length;
+const leftToday = () => on(S.today).filter((p) => !p.done);
+export const leftCount = () => leftToday().length;
+const at = (item) => item.starts && h('b', { class: 'at' }, `${item.starts.slice(0, 5)} `);
+
+// 첫 화면에 붙여 두는 종이 한 장. 오늘 남은 일을 셋까지 보여 준다
+export function note() {
+  const left = leftToday();
+  const state = left.length ? `오늘 ${left.length}개 남음` : on(S.today).length ? '오늘 할 일을 다 했어요' : '오늘 할 일을 적어 보세요';
+  return h('a', { class: 'note', href: '#planner' }, h('strong', {}, '플래너'), h('span', {}, state),
+    left.length > 0 && h('ul', {}, left.slice(0, 3).map((item) => h('li', {}, at(item), item.title))));
+}
 
 async function change(item, patch) {
   await api.update('planner', { id: item.id }, patch);
@@ -41,10 +51,10 @@ function edit(item) {
   document.querySelector('dialog form .actions').prepend(btn('지우기', erase));
 }
 
-const rows = (items) => items.length > 0 && h('ul', { class: 'lines tasks' }, items.map((item) => h('li', {},
+const rows = (items) => items.length > 0 && h('ul', { class: 'lines tasks plans' }, items.map((item) => h('li', {},
   h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: item.done, 'data-key': `plan-${item.id}`, onchange: (e) => check(item, e) }),
-    h('span', {}, item.starts && h('b', { class: 'at' }, `${item.starts.slice(0, 5)} `), item.title)),
-  btn('고치기', () => edit(item), 'small', { 'aria-label': `${item.title} 고치기` }))));
+    h('span', {}, at(item), item.title)),
+  btn('고치기', () => edit(item), 'small quiet', { 'aria-label': `${item.title} 고치기` }))));
 
 function adder(day, goal, label) {
   const key = `add-${goal ? 'goal' : day}`;
@@ -73,7 +83,7 @@ function todayView() {
     h('section', { class: 'card' }, h('p', { class: 'soft' }, items.length ? `${items.length}개 중 ${done}개 했어요` : '오늘 할 일을 적어 보세요'), h('h2', { class: 'question' }, longDate(S.today)),
       calendarOn(S.today), items.length > 0 && h('progress', { max: items.length, value: done, 'aria-label': '오늘 한 일' }), rows(items), adder(S.today, false, '할 일')),
     h('section', {}, weekGoals(monday(S.today)),
-      late.length > 0 && h('section', { class: 'card' }, h('h2', {}, '못 끝낸 일'), h('ul', { class: 'lines tasks' }, late.map((item) => h('li', {}, h('span', {}, item.title, h('small', {}, ` ${shortDate(item.day)}`)),
+      late.length > 0 && h('section', { class: 'card' }, h('h2', {}, '못 끝낸 일'), h('ul', { class: 'lines tasks plans' }, late.map((item) => h('li', {}, h('span', {}, item.title, h('small', {}, ` ${shortDate(item.day)}`)),
         btn('오늘로', () => change(item, { day: S.today }), 'small', { 'aria-label': `${item.title} 오늘로 옮기기` })))))));
 }
 

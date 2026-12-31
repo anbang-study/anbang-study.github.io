@@ -2,7 +2,7 @@ import * as api from './api.js';
 import { S, refresh, isMine, canDelete, canWrite, nameOf } from './store.js';
 import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
-import { leftToday } from './planner.js';
+import { leftCount, note } from './planner.js';
 import { comingDates, dateList } from './exam.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
@@ -98,7 +98,7 @@ function todos() {
   }
   const unit = S.units.find((u) => !S.unit_checks.some((c) => c.unit_id === u.id && c.person === S.me.id));
   if (unit) out.push([`#s/${find('exam').id}`, `다음 단원: ${unit.title}`]);
-  const plans = leftToday();
+  const plans = leftCount();
   if (plans) out.push(['#planner', `플래너: 남은 할 일 ${plans}개`]);
   const fresh = S.inquiries.filter((i) => i.status === 'new').length;
   if (S.me.is_owner && fresh) out.push(['#haengrang', `새 문의 ${fresh}개 확인하기`]);
@@ -110,12 +110,12 @@ export const todoItems = () => links(todos());
 
 function todayBar() {
   const next = dday(S.exam_dates, S.today);
-  const list = links([...dayTodos(), ...todos()]);
+  const list = links([...dayTodos(), ...todos()].filter(([href]) => href !== '#planner')); // 플래너는 옆의 카드에 있다
   const title = canWrite() ? '오늘 할 것' : '구경 중이에요';
   const empty = canWrite() ? '다 했어요' : h('a', { href: '#gol' }, '골방에 걸어 둔 것 보러 가기');
   return h('section', { class: 'today', 'aria-label': title },
-    h('div', {}, h('h2', {}, title, canWrite() && h('a', { href: '#planner' }, '플래너')),
-      h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
+    h('div', {}, h('h2', {}, title), h('ul', { class: 'todo' }, list.length ? list : h('li', {}, empty))),
+    canWrite() && note(),
     next && h(canWrite() ? 'a' : 'div', { class: 'dday', href: canWrite() && `#s/${find('exam').id}` }, h('b', {}, ddayText(next.left)), h('span', {}, next.label)));
 }
 
