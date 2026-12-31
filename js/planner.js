@@ -1,32 +1,36 @@
 // 나만 보는 플래너. 데이터베이스가 쓴 사람에게만 보여 주므로 방 주인도 남의 플래너를 볼 수 없다.
 import * as api from './api.js';
-import { S, refresh } from './store.js';
+import { S, refresh, canWrite } from './store.js';
 import { h, btn, ask, failed, formDialog } from './ui.js';
-import { eventsOn } from './home.js';
+import { chores, eventsOn, taskPage } from './home.js';
 import { addDays, longDate, monday, shortDate } from './logic.js';
 
 const TABS = [['', '오늘'], ['week', '이번 주']];
 let week = null; // 보고 있는 주의 월요일. 없으면 이번 주
 const draw = () => document.dispatchEvent(new Event('render'));
 const byTime = (a, b) => (a.starts ?? '99').localeCompare(b.starts ?? '99') || a.created_at.localeCompare(b.created_at);
-const on = (day) => S.planner.filter((p) => !p.goal && p.day === day).sort(byTime);
+// 아침 계획(task)은 옮겨 적지 않고 같은 것을 보여 준다. 그래서 어느 쪽에서 체크해도 같다
+const on = (day) => [...S.planner.filter((p) => !p.goal && p.day === day), ...S.tasks.filter((t) => t.day === day).map((t) => ({ ...t, task: true }))].sort(byTime);
+const all = (day) => [...on(day), ...(day === S.today ? chores() : [])];
 const goals = (start) => S.planner.filter((p) => p.goal && p.day === start).sort(byTime);
-const leftToday = () => on(S.today).filter((p) => !p.done);
-export const leftCount = () => leftToday().length;
+const left = (items) => items.filter((p) => !p.done);
+// 적어 둔 일을 다 했으면 0. 나머지는 첫 화면의 오늘 할 것에 이미 있다
+export const leftCount = () => (canWrite() && left(on(S.today)).length ? left(all(S.today)).length : 0);
 export const planned = () => on(S.today).length > 0;
 const at = (item) => item.starts && h('b', { class: 'at' }, `${item.starts.slice(0, 5)} `);
 
 // 달력 옆에 걸어 두는 족자. 오늘 남은 일을 여덟 개까지 보여 준다
 export function note() {
-  const left = leftToday();
-  const state = left.length ? `오늘 ${left.length}개 남음` : planned() ? '오늘 할 일을 다 했어요' : '오늘 할 일을 적어 보세요';
+  const rest = left(all(S.today));
+  const state = rest.length ? `오늘 ${rest.length}개 남음` : planned() ? '오늘 할 일을 다 했어요' : '오늘 할 일을 적어 보세요';
   return h('a', { class: 'note', href: '#planner' }, h('strong', {}, '플래너'), h('span', {}, state),
-    h('ul', {}, left.slice(0, 8).map((item) => h('li', {}, at(item), item.title))));
+    h('ul', {}, rest.slice(0, 8).map((item) => h('li', {}, at(item), item.title))));
 }
 
 async function change(item, patch) {
-  await api.update('planner', { id: item.id }, patch);
-  await refresh('planner');
+  const table = item.task ? 'tasks' : 'planner';
+  await api.update(table, { id: item.id }, patch);
+  await refresh(table);
 }
 async function check(item, event) {
   const box = event.target;
@@ -52,10 +56,12 @@ function edit(item) {
   document.querySelector('dialog form .actions').prepend(btn('지우기', erase));
 }
 
-const rows = (items) => items.length > 0 && h('ul', { class: 'lines tasks plans' }, items.map((item) => h('li', {},
-  h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: item.done, 'data-key': `plan-${item.id}`, onchange: (e) => check(item, e) }),
+const auto = ({ to, title, done }) => h('li', {}, h('a', { class: `check auto ${done ? 'done' : ''}`, href: to }, h('i', { 'aria-hidden': 'true' }), h('span', {}, title), h('small', {}, done ? '끝냄' : '하러 가기')));
+const rows = (items) => items.length > 0 && h('ul', { class: 'lines tasks plans' }, items.map((item) => (item.to ? auto(item) : h('li', {},
+  h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: item.done, 'data-key': `${item.task ? 'task' : 'plan'}-${item.id}`, onchange: (e) => check(item, e) }),
     h('span', {}, at(item), item.title)),
-  btn('고치기', () => edit(item), 'small quiet', { 'aria-label': `${item.title} 고치기` }))));
+  item.task ? h('a', { class: 'btn small quiet', href: `#s/${taskPage(item.day)}` }, '아침 계획')
+    : btn('고치기', () => edit(item), 'small quiet', { 'aria-label': `${item.title} 고치기` })))));
 
 function adder(day, goal, label) {
   const key = `add-${goal ? 'goal' : day}`;
@@ -77,12 +83,13 @@ const calendarOn = (day) => {
 };
 
 function todayView() {
-  const items = on(S.today);
+  const items = all(S.today);
   const late = S.planner.filter((p) => !p.goal && !p.done && p.day < S.today && p.day >= addDays(S.today, -14)).sort((a, b) => b.day.localeCompare(a.day));
   const done = items.filter((p) => p.done).length;
   return h('div', { class: 'duo' },
     h('section', { class: 'card' }, h('p', { class: 'soft' }, items.length ? `${items.length}개 중 ${done}개 했어요` : '오늘 할 일을 적어 보세요'), h('h2', { class: 'question' }, longDate(S.today)),
-      calendarOn(S.today), items.length > 0 && h('progress', { max: items.length, value: done, 'aria-label': '오늘 한 일' }), rows(items), adder(S.today, false, '할 일')),
+      calendarOn(S.today), items.length > 0 && h('progress', { max: items.length, value: done, 'aria-label': '오늘 한 일' }), rows(items),
+      items.some((item) => item.to) && h('p', { class: 'soft' }, '안방의 오늘 할 것은 저절로 들어와요. 가서 끝내면 여기에도 표시돼요.'), adder(S.today, false, '할 일')),
     h('section', {}, weekGoals(monday(S.today)),
       late.length > 0 && h('section', { class: 'card' }, h('h2', {}, '못 끝낸 일'), h('ul', { class: 'lines tasks plans' }, late.map((item) => h('li', {}, h('span', {}, item.title, h('small', {}, ` ${shortDate(item.day)}`)),
         btn('오늘로', () => change(item, { day: S.today }), 'small', { 'aria-label': `${item.title} 오늘로 옮기기` })))))));
@@ -95,7 +102,7 @@ function weekView() {
   return [
     h('div', { class: 'row' }, h('h2', {}, `${longDate(days[0])} ~ ${longDate(days[6])}`), h('div', { class: 'actions' }, move(-7, '지난주'), move(0, '이번 주'), move(7, '다음 주'))),
     weekGoals(start),
-    h('div', { class: 'cards week' }, days.map((day) => h('section', { class: `card ${day === S.today ? 'now' : ''}` }, h('h3', {}, longDate(day), day === S.today && h('small', {}, ' 오늘')), calendarOn(day), rows(on(day)), adder(day, false, '할 일')))),
+    h('div', { class: 'cards week' }, days.map((day) => h('section', { class: `card ${day === S.today ? 'now' : ''}` }, h('h3', {}, longDate(day), day === S.today && h('small', {}, ' 오늘')), calendarOn(day), rows(all(day)), adder(day, false, '할 일')))),
   ];
 }
 

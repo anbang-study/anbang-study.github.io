@@ -74,44 +74,47 @@ const closed = (subject) => h('div', { class: 'panel' }, shut(),
 
 const find = (kind) => S.subjects.find((s) => s.kind === kind);
 
-// 나만 쓰는 하루 페이지: 아침에는 계획, 저녁에는 그날의 글
-function dayTodos() {
-  const room = find('daily');
-  if (!room) return [];
-  const tasks = S.tasks.filter((t) => t.day === S.today);
-  const left = tasks.filter((t) => !t.done).length;
-  return [
-    !S.evening && !tasks.length && '오늘 계획 짜기',
-    left > 0 && `남은 계획 ${left}개`,
-    S.evening && !S.daily.some((d) => d.day === S.today) && '오늘 하루 적기',
-  ].filter(Boolean).map((text) => [`#s/${room.id}`, `${room.name}: ${text}`]);
-}
-
-function todos() {
+// 오늘 할 것. 플래너에도 저절로 들어가고, 오늘 끝낸 것(done)은 플래너에만 줄이 그어진 채 남는다
+export function chores() {
   if (!canWrite()) return [];
   const out = [];
+  const add = (page, title, done = false) => out.push({ to: `#${page}`, title, done });
+  const room = find('daily'); // 나만 쓰는 하루 페이지: 아침에는 계획, 저녁에는 그날의 글
+  if (room) {
+    const wrote = S.daily.some((d) => d.day === S.today);
+    if (!S.evening && !S.tasks.some((t) => t.day === S.today)) add(`s/${room.id}`, `${room.name}: 오늘 계획 짜기`);
+    if (S.evening || wrote) add(`s/${room.id}`, `${room.name}: 오늘 하루 적기`, wrote);
+  }
   const now = cycles(S.cert_periods, S.today)[0];
   if (now) {
-    const state = certState(S.certs.find((c) => c.author === S.me.id && c.cycle_start === now.start), now, S.me, S.today);
+    const cert = S.certs.find((c) => c.author === S.me.id && c.cycle_start === now.start);
+    const state = certState(cert, now, S.me, S.today);
     const { id, name } = find('cert');
-    if (state === 'before') out.push([`#s/${id}`, `${name} 인증 올리기 (${shortDate(now.end)}까지)`]);
-    if (state === 'posted') out.push([`#s/${id}`, `${name} 인증 완료 누르기`]);
+    if (state === 'before') add(`s/${id}`, `${name} 인증 올리기 (${shortDate(now.end)}까지)`);
+    if (state === 'posted') add(`s/${id}`, `${name} 인증 완료 누르기`);
+    if (state === 'done' && kstDate(cert.updated_at) === S.today) add(`s/${id}`, `${name} 인증`, true);
   }
-  const unit = S.units.find((u) => !S.unit_checks.some((c) => c.unit_id === u.id && c.person === S.me.id));
-  if (unit) out.push([`#s/${find('exam').id}`, `다음 단원: ${unit.title}`]);
-  const plans = leftCount();
-  if (plans) out.push(['#planner', `플래너: 남은 할 일 ${plans}개`]);
+  // 단원은 하루에 하나. 오늘 끝낸 단원이 있으면 다음 단원은 내일 나온다
+  const checks = mine(S.unit_checks, 'person');
+  const done = S.units.filter((u) => checks.some((c) => c.unit_id === u.id && kstDate(c.checked_at) === S.today)).at(-1);
+  const next = S.units.find((u) => !checks.some((c) => c.unit_id === u.id));
+  if (done) add(`s/${find('exam').id}`, `단원: ${done.title}`, true);
+  else if (next) add(`s/${find('exam').id}`, `다음 단원: ${next.title}`);
   const fresh = S.inquiries.filter((i) => i.status === 'new').length;
-  if (S.me.is_owner && fresh) out.push(['#haengrang', `새 문의 ${fresh}개 확인하기`]);
+  if (S.me.is_owner && fresh) add('haengrang', `새 문의 ${fresh}개 확인하기`);
   return out;
 }
+function todos() {
+  const left = leftCount();
+  return [...chores().filter((c) => !c.done), ...(left ? [{ to: '#planner', title: `플래너: 남은 할 일 ${left}개` }] : [])];
+}
 
-const links = (rows) => rows.map(([href, text]) => h('li', {}, h('a', { href }, text)));
-export const todoItems = () => links(todos());
+const links = (rows) => rows.map(({ to, title }) => h('li', {}, h('a', { href: to }, title)));
+export const todoItems = () => links(todos().filter((row) => row.to !== `#s/${find('daily').id}`));
 
 function todayBar() {
   const next = dday(S.exam_dates, S.today);
-  const list = links([...dayTodos(), ...todos(), ...(canWrite() && !planned() ? [['#planner', '플래너: 오늘 할 일 적기']] : [])]);
+  const list = links([...todos(), ...(canWrite() && !planned() ? [{ to: '#planner', title: '플래너: 오늘 할 일 적기' }] : [])]);
   const title = canWrite() ? '오늘 할 것' : '구경 중이에요';
   const empty = canWrite() ? '다 했어요' : h('a', { href: '#gol' }, '골방에 걸어 둔 것 보러 가기');
   return h('section', { class: 'today', 'aria-label': title },
@@ -135,9 +138,10 @@ function events(m) {
   ].filter((e) => e.day.startsWith(m)).sort((a, b) => a.day.localeCompare(b.day));
 }
 // 아침에 쓴 계획은 하루에 한 줄로 줄인다. 나에게만 있다
+export const taskPage = (day) => `${find('daily').id}${day === S.today ? '' : '/records'}`;
 function tasksOn(day) {
   const tasks = S.tasks.filter((t) => t.day === day);
-  return { kind: 'task', day, tasks, text: `계획 ${tasks.filter((t) => t.done).length}/${tasks.length}`, to: `${find('daily').id}${day === S.today ? '' : '/records'}` };
+  return { kind: 'task', day, tasks, text: `계획 ${tasks.filter((t) => t.done).length}/${tasks.length}`, to: taskPage(day) };
 }
 export const eventsOn = (day) => events(day.slice(0, 7)).filter((e) => e.day === day && !e.tasks);
 
