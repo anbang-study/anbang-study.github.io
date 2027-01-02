@@ -204,4 +204,13 @@ const newDay = () => { if (S.me && (S.today !== today() || S.evening !== isEveni
 window.addEventListener('focus', newDay);
 document.addEventListener('visibilitychange', newDay);
 api.auth.onSignedOut(() => { if (S.user) open(); });
-open();
+
+// 여는 화면: 다 불러오면 대문이 열리고, 걸어 들어가 집 앞에 서면 대문을 치운다
+async function enter() {
+  const opening = document.getElementById('opening');
+  scrollTo(0, 0);
+  opening.className = 'in';
+  await Promise.all(opening.firstElementChild.getAnimations().map((a) => a.finished));
+  opening.remove();
+}
+open().then(enter);
