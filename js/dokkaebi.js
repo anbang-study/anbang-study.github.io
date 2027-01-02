@@ -1,24 +1,66 @@
-// 숨은 도깨비: 날마다 집 어딘가에 숨고, 찾아서 누르면 윷점을 봐 준다. 그날 던진 윷은 이 브라우저에만 남는다.
+// 숨은 도깨비: 날마다 한 화면을 골라 그 안을 돌아다니고, 잡으면 윷점을 봐 준다. 그날 던진 윷은 이 브라우저에만 남는다.
 import { S } from './store.js';
 import { h, btn, linkTo, showDialog } from './ui.js';
 import { diffDays } from './logic.js';
 import { FORTUNES, HINTS, SOURCE } from '../data/yutjeom.js';
 
-// 숨는 곳: 화면마다 위쪽(방은 마루 밑, 창 안은 현판 위)과 맨 아래
-const HOLES = { porch: '.home .porch', head: '.head', foot: 'footer' };
-export const SPOTS = Object.keys(HINTS).flatMap((page) => [[page, page.includes('/') ? 'head' : 'porch'], [page, 'foot']]);
-// 7칸씩 건너뛰면 18군데를 한 번씩 다 돈 뒤에 처음으로 돌아온다
+// 그날의 화면과 힌트 번호. 7칸씩 건너뛰면 18가지를 한 번씩 다 돈 뒤에 처음으로 돌아온다
+export const SPOTS = Object.keys(HINTS).flatMap((page) => [[page, 0], [page, 1]]);
 export const spotOn = (day) => SPOTS[(((diffDays('2026-12-31', day) * 7) % SPOTS.length) + SPOTS.length) % SPOTS.length];
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const picture = (name) => new URL(`../${name}.svg`, import.meta.url).href;
-function hide() {
-  const [page, place] = spotOn(S.today);
-  if (location.hash.slice(1) !== page) return;
-  $(`#app ${HOLES[place]}`)?.append(h('button', { type: 'button', class: 'dokkaebi', 'data-place': place, 'aria-label': '숨은 도깨비', onclick: meet },
-    h('img', { src: picture('dokkaebi-peek'), alt: '' })));
+const between = (a, b) => a + Math.random() * (b - a);
+
+// 돌아다니기 ------------------------------------------------------------------------
+
+const app = document.getElementById('app');
+const imp = h('button', { type: 'button', class: 'dokkaebi', 'aria-label': '숨은 도깨비', onclick: meet }, h('img', { src: picture('dokkaebi-peek'), alt: '' }));
+// 고개를 내미는 모서리. 창문은 아랫변, 나머지는 윗변이다
+const LEDGES = '.roof, .window:not(.shut), .yard, .haunt, .note, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
+let last = [0, 0], timer;
+const wait = (seconds, run) => { clearTimeout(timer); timer = setTimeout(run, seconds * 1000); };
+
+// 지금 보이는 부분에서 글과 그림과 단추를 가리지 않는 자리를 하나 고른다. 되도록 방금 있던 데서 먼 곳으로
+function hole() {
+  const wide = imp.offsetWidth, tall = imp.offsetHeight;
+  const busy = [...app.querySelectorAll('img, .btn, button, input, select')].map((el) => el.getBoundingClientRect());
+  const texts = document.createTreeWalker(app, NodeFilter.SHOW_ALL, (node) => // 접힌 글은 건너뛴다. 재는 데 오래 걸린다
+    (node.nodeType === Node.TEXT_NODE ? NodeFilter.FILTER_ACCEPT : node.matches?.('details:not([open]) > :not(summary)') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP));
+  for (const range = document.createRange(); texts.nextNode();) { range.selectNodeContents(texts.currentNode); busy.push(...range.getClientRects()); }
+  const clear = (x, y) => !busy.some((r) => r.left < x + wide && r.right > x && r.top < y + tall && r.bottom > y);
+  const holes = [...app.querySelectorAll(LEDGES)].flatMap((el) => {
+    const r = el.getBoundingClientRect(), roof = el.matches('.roof'), edge = r.width * (roof ? 0.2 : 0.04); // 지붕은 양 끝과 가운데가 처져 있다
+    const y = (el.matches('.window') ? r.bottom : r.top + (roof ? r.height * 0.1 : 0)) - tall;
+    if (y < 0 || y + tall > innerHeight) return [];
+    const x = Array.from({ length: 6 }, () => between(r.left + edge, r.right - edge - wide)).find((x) => clear(x, y));
+    return x == null ? [] : [[x + scrollX, y + scrollY]];
+  });
+  const far = holes.filter(([x, y]) => Math.hypot(x - last[0], y - last[1]) > 150), from = far.length ? far : holes;
+  return from[Math.floor(Math.random() * from.length)];
 }
-new MutationObserver(hide).observe(document.getElementById('app'), { childList: true }); // 화면을 새로 그릴 때마다
+function pop() {
+  const spot = !$('dialog[open], #opening') && hole(); // 점을 보거나 대문이 열리는 동안에는 기다린다
+  if (!spot) return wait(0.5, pop);
+  last = spot;
+  [imp.style.left, imp.style.top] = spot.map((n) => `${n}px`);
+  imp.classList.add('out');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) wait(between(2, 4.5), slip);
+}
+// 잡으려고 마우스를 올리거나 키보드로 고른 동안에는 달아나지 않는다
+const slip = () => (imp.matches(':hover, :focus-visible') ? wait(0.5, slip) : duck());
+function duck() {
+  imp.classList.remove('out');
+  wait(between(0.6, 1.4), pop);
+}
+// 화면을 새로 그릴 때마다: 오늘의 화면이면 들어오고, 아니면 나간다
+new MutationObserver(() => {
+  clearTimeout(timer);
+  imp.remove();
+  if (location.hash.slice(1) !== spotOn(S.today)[0]) return;
+  document.body.append(imp);
+  duck();
+}).observe(app, { childList: true });
 
 // 윷 ------------------------------------------------------------------------------
 
@@ -33,6 +75,7 @@ function thrown() {
 const toss = () => localStorage.setItem('dokkaebi', JSON.stringify({ day: S.today, throws: [...thrown(), Array.from({ length: 4 }, () => (Math.random() < 0.5 ? 1 : 0))] }));
 
 function meet() {
+  if (imp.isConnected) duck(); // 잡히면 창 안으로 들어온다
   const line = h('p', { class: 'line', role: 'status' }, thrown().length === 3 ? '또 왔어? 오늘 점괘는 아까 나왔잖아.' : '들켰네! 잡힌 값으로 윷점을 봐 줄게. 윷을 세 번 던져 봐.');
   const throws = h('ol', { class: 'throws' });
   const told = h('div', { class: 'told' });
@@ -62,6 +105,6 @@ function meet() {
 export function haunt() {
   const list = thrown();
   if (list.length === 3) return h('section', { class: 'haunt' }, h('h2', {}, '오늘의 윷점'), h('p', { class: 'hint' }, fortune(list)[0]), btn('다시 보기', meet, 'small'));
-  const [page, place] = spotOn(S.today);
-  return h('section', { class: 'haunt' }, h('h2', {}, '도깨비가 숨었어요'), h('p', { class: 'hint' }, HINTS[page][place === 'foot' ? 1 : 0]), h('p', { class: 'soft' }, '찾아서 누르면 오늘의 윷점을 봐 줘요'));
+  const [page, hint] = spotOn(S.today);
+  return h('section', { class: 'haunt' }, h('h2', {}, '도깨비가 숨었어요'), h('p', { class: 'hint' }, HINTS[page][hint]), h('p', { class: 'soft' }, '이리저리 숨는 도깨비를 잡으면 오늘의 윷점을 봐 줘요'));
 }
