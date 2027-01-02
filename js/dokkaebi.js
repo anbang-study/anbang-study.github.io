@@ -15,7 +15,7 @@ const between = (a, b) => a + Math.random() * (b - a);
 // 돌아다니기 ------------------------------------------------------------------------
 
 const app = document.getElementById('app');
-const imp = h('button', { type: 'button', class: 'dokkaebi', 'aria-label': '숨은 도깨비', onclick: meet }, h('img', { src: picture('dokkaebi-peek'), alt: '' }));
+const imp = h('button', { type: 'button', class: 'dokkaebi', 'aria-label': '숨은 도깨비', onclick: meet }, h('span', {}, h('img', { src: picture('dokkaebi-peek'), alt: '' })));
 // 고개를 내미는 모서리. 창문과 땅에 맞닿은 집은 아랫변, 나머지는 윗변이다
 const LEDGES = '.roof, .window, .sky:last-child .house, .yard, .haunt, .note, .slip, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
 let last = [0, 0], timer;
@@ -31,11 +31,15 @@ function hole() {
   const clear = (x, y) => !busy.some((r) => r.left < x + wide && r.right > x && r.top < y + tall && r.bottom > y);
   const holes = [...app.querySelectorAll(LEDGES)].flatMap((el) => {
     const r = el.getBoundingClientRect(), roof = el.matches('.roof'), edge = r.width * (roof ? 0.2 : 0.04);
-    const dip = roof ? r.height * 0.1 : el.matches('.note, .slip') ? tall * -0.1 : 0; // 지붕은 양 끝과 가운데가 처져 있고, 두루마리는 막대가 올라와 있다
-    const y = (el.matches('.window, .house') ? r.bottom : r.top + dip) - tall;
-    if (y < 0 || y + tall > innerHeight || (el.matches('.shut') && r.height < tall * 3)) return []; // 잠긴 창문이 낮으면 한가운데 자물쇠를 가린다
-    const x = Array.from({ length: 6 }, () => between(r.left + edge, r.right - edge - wide)).find((x) => clear(x, y));
-    return x == null ? [] : [[x + scrollX, y + scrollY]];
+    if (el.matches('.shut') && r.height < tall * 3) return []; // 잠긴 창문이 낮으면 한가운데 자물쇠를 가린다
+    const foot = el.matches('.window, .house') ? r.bottom : r.top - (el.matches('.note, .slip') ? tall * 0.1 : 0); // 두루마리는 막대가 올라와 있다
+    const stand = (x) => {
+      if (!roof) return [x, foot - tall, 0];
+      const t = ((x + wide / 2 - r.left) / r.width * 1208 - 204) / 800; // 용마루의 왼쪽 끝이 0, 오른쪽 끝이 1. roof.svg의 M200 8Q600 44 1000 8을 따라 선다
+      return [x, r.top + (8 + 72 * t * (1 - t)) / 172 * r.height - tall * 0.98, Math.atan(0.09 * (1 - 2 * t))];
+    };
+    const spot = Array.from({ length: 6 }, () => stand(between(r.left + edge, r.right - edge - wide))).find(([x, y]) => y >= 0 && y + tall <= innerHeight && clear(x, y));
+    return spot ? [[spot[0] + scrollX, spot[1] + scrollY, spot[2]]] : [];
   });
   const far = holes.filter(([x, y]) => Math.hypot(x - last[0], y - last[1]) > 150), from = far.length ? far : holes;
   return from[Math.floor(Math.random() * from.length)];
@@ -44,7 +48,7 @@ function pop() {
   const spot = !$('dialog[open], #opening') && hole(); // 점을 보거나 대문이 열리는 동안에는 기다린다
   if (!spot) { imp.style.top = 0; return wait(0.5, pop); } // 숨은 채 아래에 남아 있으면 짧아진 화면 밑에 빈 데가 생긴다
   last = spot;
-  [imp.style.left, imp.style.top] = spot.map((n) => `${n}px`);
+  [imp.style.left, imp.style.top, imp.style.rotate] = [`${spot[0]}px`, `${spot[1]}px`, `${spot[2]}rad`];
   imp.classList.add('out');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) wait(between(2, 4.5), slip);
 }
