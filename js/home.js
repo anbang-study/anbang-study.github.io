@@ -4,6 +4,7 @@ import { h, btn, ask, formDialog, showDialog } from './ui.js';
 import { asked } from './qa.js';
 import { leftCount, note, planned } from './planner.js';
 import { haunt } from './dokkaebi.js';
+import { slip } from './slip.js';
 import { comingDates, dateList } from './exam.js';
 import { addDays, addMonths, certState, cycles, dday, ddayText, kstDate, longDate, monthWeeks, shortDate } from './logic.js';
 
@@ -239,7 +240,7 @@ function exams() {
 
 export const home = (top) => h('main', { class: 'home first' },
   h('div', { class: 'sky' }, top, todayBar(), house('방', doors())),
-  h('div', { class: 'yard' }, haunt(), canWrite() ? [note(), calendar()] : exams()));
+  h('div', { class: 'yard' }, haunt(), canWrite() ? [note(), calendar()] : [exams(), slip()]));
 
 // 과목이 창으로 늘어선 방. 골방에는 내 과목이, 건넌방에는 함께 하는 과목이 있다
 export function room(top, name, tagline) {

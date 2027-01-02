@@ -424,14 +424,30 @@ details[open] > summary { margin-bottom: 0.5rem; }
 /* 달력 옆에 걸린 플래너 족자. 줄 간격과 글 한 줄의 높이가 같다 */
 .note { position: relative; display: grid; grid-template: auto 1fr / auto 1fr; align-items: baseline; gap: 0.75rem 1rem; margin: 0.3125rem 0.5rem; padding: 1.25rem 1.25rem 0.75rem; background: var(--paper); color: var(--ink); text-decoration: none; }
 .note:hover { background: #fff; }
-.note::before, .note::after { content: ''; position: absolute; left: -0.5rem; right: -0.5rem; height: 0.625rem; border-radius: 0.3125rem; background: linear-gradient(#96664a, var(--wood) 70%, #3d2519); }
-.note::before { top: -0.3125rem; }
-.note::after { bottom: -0.3125rem; }
+.note::before, .note::after, .slip::before, .slip::after { content: ''; position: absolute; left: -0.5rem; right: -0.5rem; height: 0.625rem; border-radius: 0.3125rem; background: linear-gradient(#96664a, var(--wood) 70%, #3d2519); }
+.note::before, .slip::before { top: -0.3125rem; }
+.note::after, .slip::after { bottom: -0.3125rem; }
 .note strong { font-size: 1.5rem; }
 .note > span { justify-self: end; }
 .note > span::after { content: ' ›'; }
 .note ul { grid-column: 1 / -1; align-self: stretch; min-width: 0; min-height: 7.5rem; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 2.5rem); }
 .note li { line-height: 2.5rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* 손님 마당의 오늘의 상식: 플래너와 같은 두루마리 */
+.slip { position: relative; margin: 0.3125rem 0.5rem; padding: 1.25rem 1.25rem 1.125rem; background: var(--paper); color: var(--ink); }
+.yard .slip { gap: 0.75rem; }
+.yard .slip small { color: var(--soft); }
+.slip h2 { font-size: 1.5rem; }
+.slip .heading, .slip .foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.slip .foot { align-items: center; }
+.slip .question { font: 700 1.125rem/1.55 var(--display); text-wrap: pretty; }
+.slip .choices { gap: 0; border-bottom: 1px solid var(--line); }
+.slip .choice { min-height: 2.875rem; padding: 0.5rem 0.625rem; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: inherit; font: inherit; }
+.slip .choice:hover:enabled { background: #f3e6c8; }
+.slip .choice:disabled { cursor: default; }
+.slip .choice.right { background: var(--pine); color: #fff; }
+.slip .choice.wrong { background: #fbe9e4; color: var(--bad); }
+.yard .slip .choice small { color: inherit; }
 .card .line { flex-wrap: wrap; }
 .plan input:first-child { flex: 1 1 12rem; }
 .plan .when { flex: 0 0 8.5rem; }
