@@ -129,7 +129,7 @@ a.panel:hover .window, .panel:focus-visible .window { box-shadow: 0 0 1.625rem 0
 .yard { display: grid; gap: 2.5rem 3.5rem; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); padding: 2.75rem max(4vw, 1rem) 2rem; background: var(--night); color: #fff; }
 .yard section { display: grid; gap: 1rem; align-content: start; justify-items: start; min-width: 0; }
 .yard section > :not(.btn) { width: 100%; }
-.yard section:only-child { grid-column: 1 / -1; }
+.yard section:only-child, .yard .haunt + section:last-child { grid-column: 1 / -1; }
 .yard:has(.note) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) {
   .yard:has(.note) { grid-template-columns: minmax(0, 1fr) 22rem; }
