@@ -35,9 +35,9 @@ const toss = () => localStorage.setItem('dokkaebi', JSON.stringify({ day: S.toda
 function meet() {
   const line = h('p', { class: 'line', role: 'status' }, thrown().length === 3 ? '또 왔어? 오늘 점괘는 아까 나왔잖아.' : '들켰네! 잡힌 값으로 윷점을 봐 줄게. 윷을 세 번 던져 봐.');
   const throws = h('ol', { class: 'throws' });
-  const body = h('div', { class: 'yutjeom' }, h('img', { src: picture('dokkaebi'), alt: '도깨비' }), line, throws);
+  const told = h('div', { class: 'told' });
+  const body = h('div', { class: 'yutjeom' }, h('img', { src: picture('dokkaebi'), alt: '도깨비' }), line, throws, told);
   const dialog = showDialog('도깨비를 찾았어요', body);
-  let told = [];
   const again = () => {
     toss();
     const list = thrown();
@@ -50,12 +50,10 @@ function meet() {
     const list = thrown();
     throws.append(...list.slice(throws.children.length).map((sticks) => h('li', {},
       h('span', { class: 'sticks', 'aria-hidden': 'true' }, sticks.map((flat) => h('i', { class: flat ? 'flat' : null }))), h('b', {}, NAMES[flats(sticks)]))));
-    told.forEach((el) => el.remove());
-    told = list.length < 3 ? [h('div', { class: 'actions' }, btn('윷 던지기', again, 'main'))] : [
+    told.replaceChildren(...(list.length < 3 ? [h('div', { class: 'actions' }, btn('윷 던지기', again, 'main'))] : [
       h('p', { class: 'old' }, fortune(list)[0]), h('p', { class: 'now' }, fortune(list)[1]),
       h('div', { class: 'actions' }, btn('고마워', () => dialog.close(), 'main')),
-      h('p', { class: 'soft' }, '옛날에 정초마다 윷을 세 번 던져 보던 점이에요. 재미로만 보세요. ', linkTo(SOURCE, '윷점 알아보기'))];
-    body.append(...told);
+      h('p', { class: 'soft' }, '옛날에 정초마다 윷을 세 번 던져 보던 점이에요. 재미로만 보세요. ', linkTo(SOURCE, '윷점 알아보기'))]));
   }
   show();
 }
