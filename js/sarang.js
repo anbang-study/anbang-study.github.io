@@ -8,6 +8,7 @@ import { check } from './check.js';
 import { dayList, school } from './school.js';
 import { closing, contests, openCount } from './contests.js';
 import { ppt } from './ppt.js';
+import { haunt } from './dokkaebi.js';
 import { h } from './ui.js';
 import { diffDays, kstDate } from './logic.js';
 
@@ -27,5 +28,5 @@ export function panels() {
     door('PPT 틀', 'sarang/ppt', open('ppt'), '받아서 쓰는 틀 16가지'),
   ];
 }
-// 마당: 마감이 가까운 대회와 학사일정
-export const yard = () => h('div', { class: 'yard' }, closing(6), dayList(4));
+// 마당: 숨은 도깨비의 힌트, 마감이 가까운 대회와 학사일정
+export const yard = () => h('div', { class: 'yard' }, haunt(), closing(6), dayList(4));
