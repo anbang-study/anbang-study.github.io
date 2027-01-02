@@ -16,8 +16,8 @@ const between = (a, b) => a + Math.random() * (b - a);
 
 const app = document.getElementById('app');
 const imp = h('button', { type: 'button', class: 'dokkaebi', 'aria-label': '숨은 도깨비', onclick: meet }, h('img', { src: picture('dokkaebi-peek'), alt: '' }));
-// 고개를 내미는 모서리. 창문은 아랫변, 나머지는 윗변이다
-const LEDGES = '.roof, .window:not(.shut), .yard, .haunt, .note, .slip, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
+// 고개를 내미는 모서리. 창문과 땅에 맞닿은 집은 아랫변, 나머지는 윗변이다
+const LEDGES = '.roof, .window, .sky:last-child .house, .yard, .haunt, .note, .slip, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
 let last = [0, 0], timer;
 const wait = (seconds, run) => { clearTimeout(timer); timer = setTimeout(run, seconds * 1000); };
 
@@ -32,8 +32,8 @@ function hole() {
   const holes = [...app.querySelectorAll(LEDGES)].flatMap((el) => {
     const r = el.getBoundingClientRect(), roof = el.matches('.roof'), edge = r.width * (roof ? 0.2 : 0.04);
     const dip = roof ? r.height * 0.1 : el.matches('.note, .slip') ? tall * -0.1 : 0; // 지붕은 양 끝과 가운데가 처져 있고, 두루마리는 막대가 올라와 있다
-    const y = (el.matches('.window') ? r.bottom : r.top + dip) - tall;
-    if (y < 0 || y + tall > innerHeight) return [];
+    const y = (el.matches('.window, .house') ? r.bottom : r.top + dip) - tall;
+    if (y < 0 || y + tall > innerHeight || (el.matches('.shut') && r.height < tall * 3)) return []; // 잠긴 창문이 낮으면 한가운데 자물쇠를 가린다
     const x = Array.from({ length: 6 }, () => between(r.left + edge, r.right - edge - wide)).find((x) => clear(x, y));
     return x == null ? [] : [[x + scrollX, y + scrollY]];
   });
@@ -42,7 +42,7 @@ function hole() {
 }
 function pop() {
   const spot = !$('dialog[open], #opening') && hole(); // 점을 보거나 대문이 열리는 동안에는 기다린다
-  if (!spot) return wait(0.5, pop);
+  if (!spot) { imp.style.top = 0; return wait(0.5, pop); } // 숨은 채 아래에 남아 있으면 짧아진 화면 밑에 빈 데가 생긴다
   last = spot;
   [imp.style.left, imp.style.top] = spot.map((n) => `${n}px`);
   imp.classList.add('out');
