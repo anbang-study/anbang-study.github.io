@@ -17,7 +17,7 @@ const between = (a, b) => a + Math.random() * (b - a);
 const app = document.getElementById('app');
 const imp = h('button', { type: 'button', class: 'dokkaebi', 'aria-label': '숨은 도깨비', onclick: meet }, h('img', { src: picture('dokkaebi-peek'), alt: '' }));
 // 고개를 내미는 모서리. 창문은 아랫변, 나머지는 윗변이다
-const LEDGES = '.roof, .window:not(.shut), .yard, .haunt, .note, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
+const LEDGES = '.roof, .window:not(.shut), .yard, .haunt, .note, .slip, .eave, .board, .card, .bill, .drop, .next, .places, .page footer';
 let last = [0, 0], timer;
 const wait = (seconds, run) => { clearTimeout(timer); timer = setTimeout(run, seconds * 1000); };
 
@@ -30,8 +30,9 @@ function hole() {
   for (const range = document.createRange(); texts.nextNode();) { range.selectNodeContents(texts.currentNode); busy.push(...range.getClientRects()); }
   const clear = (x, y) => !busy.some((r) => r.left < x + wide && r.right > x && r.top < y + tall && r.bottom > y);
   const holes = [...app.querySelectorAll(LEDGES)].flatMap((el) => {
-    const r = el.getBoundingClientRect(), roof = el.matches('.roof'), edge = r.width * (roof ? 0.2 : 0.04); // 지붕은 양 끝과 가운데가 처져 있다
-    const y = (el.matches('.window') ? r.bottom : r.top + (roof ? r.height * 0.1 : 0)) - tall;
+    const r = el.getBoundingClientRect(), roof = el.matches('.roof'), edge = r.width * (roof ? 0.2 : 0.04);
+    const dip = roof ? r.height * 0.1 : el.matches('.note, .slip') ? tall * -0.1 : 0; // 지붕은 양 끝과 가운데가 처져 있고, 두루마리는 막대가 올라와 있다
+    const y = (el.matches('.window') ? r.bottom : r.top + dip) - tall;
     if (y < 0 || y + tall > innerHeight) return [];
     const x = Array.from({ length: 6 }, () => between(r.left + edge, r.right - edge - wide)).find((x) => clear(x, y));
     return x == null ? [] : [[x + scrollX, y + scrollY]];
@@ -48,7 +49,7 @@ function pop() {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) wait(between(2, 4.5), slip);
 }
 // 잡으려고 마우스를 올리거나 키보드로 고른 동안에는 달아나지 않는다
-const slip = () => (imp.matches(':hover, :focus-visible') ? wait(0.5, slip) : duck());
+const slip = () => (imp.matches(':hover') || document.activeElement === imp ? wait(0.5, slip) : duck());
 function duck() {
   imp.classList.remove('out');
   wait(between(0.6, 1.4), pop);
